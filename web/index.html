@@ -184,23 +184,54 @@
 
     .hint { font-size: 0.82rem; color: var(--muted); }
 
-    .steps {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin: 18px 0 16px;
+    .btn:disabled {
+      background: var(--border);
+      color: var(--muted);
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
     }
 
-    .step {
+    h2, legend { margin: 0; padding: 0; font-size: 1.02rem; font-weight: 700; }
+
+    .boards { margin: 0 0 18px; padding: 0; border: 0; min-width: 0; }
+    .boards legend { margin-bottom: 10px; }
+
+    .board {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
       background: var(--soft);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 10px 12px;
-      font-size: 0.83rem;
+      cursor: pointer;
     }
 
-    .step strong { display: block; margin-bottom: 2px; font-size: 0.86rem; }
-    .step span { color: var(--muted); }
+    .board:hover, .board:has(input:checked) { border-color: var(--accent); }
+    .board:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .board input { margin: 4px 0 0; width: 17px; height: 17px; flex: none; accent-color: var(--accent-strong); }
+    .body { display: grid; gap: 2px; min-width: 0; }
+    .name { font-weight: 700; }
+    .look, .feat { font-size: 0.85rem; color: var(--muted); }
+
+    .tag {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 1px 8px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .tag.ok { border-color: var(--ok); color: var(--text); }
+
+    .cta p, .next p { margin: 0; }
+    .next { display: grid; gap: 4px; margin: 18px 0 16px; }
 
     .warn {
       padding: 10px 13px;
@@ -225,7 +256,6 @@
     a:hover { text-decoration: underline; }
 
     @media (max-width: 520px) {
-      .steps { grid-template-columns: 1fr; }
       .card { padding: 20px; }
     }
   </style>
@@ -244,31 +274,57 @@
     <main class="card">
       <div class="meta">
         <span class="ver"><span class="dot"></span><span id="ver">Chargement…</span></span>
-        <span>XIAO ESP32-S3 · ESP32 DevKit V1</span>
       </div>
 
       <h1>Klereo Local Bridge</h1>
       <p class="sub">Pilotez votre piscine Klereo M9 depuis <strong>Home Assistant</strong>, en local.</p>
 
-      <div class="cta">
-        <esp-web-install-button manifest="./manifest.json">
-          <button slot="activate" class="btn">Installer le firmware</button>
-          <span slot="unsupported" class="hint">Ouvrez cette page dans <strong>Chrome</strong> ou <strong>Edge</strong> sur PC.</span>
-          <span slot="not-allowed" class="hint">Web Serial nécessite <strong>HTTPS</strong>.</span>
-        </esp-web-install-button>
-        <span class="hint">Détection auto ESP32-S3 / ESP32 · Câble USB données · ~45&nbsp;s</span>
-        <esp-web-install-button manifest="./manifest-heltec-v4.json">
-          <button slot="activate" class="pill">Carte WiFi LoRa 32 V4 : firmware séparé (non testé)</button>
-          <span slot="unsupported"></span>
-          <span slot="not-allowed"></span>
-        </esp-web-install-button>
-      </div>
+      <fieldset class="boards">
+        <legend>1. Quelle carte avez-vous ?</legend>
 
-      <div class="steps">
-        <div class="step"><strong>1. Brancher</strong><span>Fixez d'abord l'antenne, puis branchez la carte en USB.</span></div>
-        <div class="step"><strong>2. Installer</strong><span>Cliquez <em>Installer</em> puis configurez le Wi-Fi 2,4&nbsp;GHz.</span></div>
-        <div class="step"><strong>3. Home Assistant</strong><span>Ajoutez la passerelle détectée, puis suivez le <a href="https://github.com/kouakattak/ha-klereo-local/blob/main/docs/INSTALLATION.md" target="_blank" rel="noopener">guide</a>.</span></div>
-      </div>
+        <label class="board">
+          <input type="radio" name="board" value="xiao" />
+          <span class="body">
+            <span class="name">Seeed XIAO ESP32-S3 + Wio-SX1262 <span class="tag ok">Recommandée</span></span>
+            <span class="look">Deux toutes petites cartes emboîtées, sans écran ni câblage.</span>
+            <span class="feat">USB OTG : oui</span>
+          </span>
+        </label>
+
+        <label class="board">
+          <input type="radio" name="board" value="v4" />
+          <span class="body">
+            <span class="name">WiFi LoRa 32 V4 <span class="tag">Jamais testée</span></span>
+            <span class="look">Carte tout-en-un avec un petit écran. Prenez la version 863-870&nbsp;MHz.</span>
+            <span class="feat">USB OTG : oui</span>
+          </span>
+        </label>
+
+        <label class="board">
+          <input type="radio" name="board" value="devkit" />
+          <span class="body">
+            <span class="name">ESP32 DevKit V1 + module SX1262 <span class="tag">À câbler</span></span>
+            <span class="look">Carte ESP32 classique, reliée par des fils à un module radio 868&nbsp;MHz.</span>
+            <span class="feat">USB OTG : non</span>
+          </span>
+        </label>
+      </fieldset>
+
+      <section class="cta" aria-labelledby="installTitle">
+        <h2 id="installTitle">2. Installer le firmware</h2>
+        <p class="hint" id="choice" aria-live="polite">Choisissez d'abord votre carte ci-dessus.</p>
+        <esp-web-install-button id="installer">
+          <button slot="activate" class="btn" id="installBtn" type="button" disabled>Installer</button>
+          <span slot="unsupported" class="hint">Ouvrez cette page dans <strong>Chrome</strong> ou <strong>Edge</strong> sur un ordinateur.</span>
+          <span slot="not-allowed" class="hint">L'installation nécessite une page en <strong>HTTPS</strong>.</span>
+        </esp-web-install-button>
+        <p class="hint"><strong>Fixez l'antenne avant de brancher la carte</strong>, puis utilisez un câble USB de données.</p>
+      </section>
+
+      <section class="next">
+        <h2>3. Ajouter à Home Assistant</h2>
+        <p class="hint">Entrez votre Wi-Fi 2,4&nbsp;GHz à la fin de l'installation, puis ajoutez la passerelle détectée. La suite est dans le <a href="https://github.com/kouakattak/ha-klereo-local/blob/main/docs/INSTALLATION.md" target="_blank" rel="noopener">guide</a>.</p>
+      </section>
 
       <div class="warn">
         Version bêta, projet non affilié à Klereo. Restez au niveau <strong>Client (10)</strong> ou <strong>Avancé (16)</strong> : au-dessus, vous pouvez modifier le dosage des produits.
@@ -283,10 +339,51 @@
   </div>
 
   <script>
-    fetch("./manifest.json", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((m) => { document.getElementById("ver").textContent = m?.version ? `v${m.version}` : "Prêt"; })
-      .catch(() => { document.getElementById("ver").textContent = "Prêt"; });
+    const BOARDS = {
+      xiao: { label: "Seeed XIAO ESP32-S3 + Wio-SX1262", manifest: "manifest.json", chip: "ESP32-S3" },
+      v4: { label: "WiFi LoRa 32 V4", manifest: "manifest-heltec-v4.json", chip: "ESP32-S3" },
+      devkit: { label: "ESP32 DevKit V1 + module SX1262", manifest: "manifest.json", chip: "ESP32" },
+    };
+    const $ = (id) => document.getElementById(id);
+
+    const load = async (name) => {
+      const r = await fetch(`./${name}`, { cache: "no-store" });
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    };
+
+    load("manifest.json")
+      .then((m) => { $("ver").textContent = `v${m.version}`; })
+      .catch(() => { $("ver").textContent = "Version inconnue"; });
+
+    let blobUrl;
+    const choose = async (key) => {
+      const board = BOARDS[key];
+      $("installBtn").disabled = true;
+      $("choice").textContent = "Chargement…";
+      try {
+        const m = await load(board.manifest);
+        // Only keep the chosen board: a card with another chip is then refused instead of getting another firmware
+        m.builds = m.builds.filter((b) => b.chipFamily === board.chip);
+        if (!m.builds.length) throw new Error("build");
+        for (const b of m.builds) {
+          for (const part of b.parts) part.path = new URL(part.path, location.href).href;
+        }
+        if (document.querySelector("input[name=board]:checked")?.value !== key) return;  // Changed meanwhile
+        if (blobUrl) URL.revokeObjectURL(blobUrl);
+        blobUrl = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: "application/json" }));
+        $("installer").manifest = blobUrl;
+        $("choice").textContent = `Firmware choisi : ${board.label}`;
+        $("installBtn").disabled = false;
+      } catch {
+        $("choice").textContent = "Firmware introuvable. Rechargez la page.";
+      }
+    };
+
+    for (const input of document.querySelectorAll("input[name=board]")) {
+      input.addEventListener("change", () => choose(input.value));
+      if (input.checked) choose(input.value);  // Choice restored by the browser on reload
+    }
 
     document.getElementById("themeBtn").onclick = () => {
       const r = document.documentElement;

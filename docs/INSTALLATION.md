@@ -19,7 +19,7 @@ Prévoyez aussi un câble **USB de données** et un chargeur 5 V / 1 A.
 
 1. Branchez la carte en USB sur un ordinateur.
 2. Ouvrez **https://kouakattak.github.io/ha-klereo-local/** avec **Chrome** ou **Edge**.
-3. Cliquez sur **Installer le firmware**. Pour la WiFi LoRa 32 V4, utilisez le **bouton séparé**.
+3. Choisissez **votre carte** dans la liste, puis cliquez sur **Installer**.
 4. Entrez votre Wi-Fi (**2,4 GHz** uniquement).
 5. Installez la carte près du coffret de la piscine.
 
