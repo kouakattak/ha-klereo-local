@@ -4,10 +4,10 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore: ["**.md", "homeassistant/**"]
+    paths-ignore: ["**.md", "homeassistant/**", "web/**"]
   pull_request:
     branches: [main]
-    paths-ignore: ["**.md", "homeassistant/**"]
+    paths-ignore: ["**.md", "homeassistant/**", "web/**"]
 
 permissions:
   contents: read

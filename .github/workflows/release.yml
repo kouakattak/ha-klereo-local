@@ -13,11 +13,6 @@ on:
         description: "Version si bump=custom (ex. 0.1.0-beta.1)"
         default: ""
         type: string
-      publish_release:
-        description: "Créer le tag et la release. Sinon : compile main et met à jour la page d'installation"
-        required: true
-        default: false
-        type: boolean
 
 permissions:
   contents: read
@@ -41,13 +36,12 @@ jobs:
         env:
           BUMP: ${{ inputs.bump }}
           CUSTOM: ${{ inputs.custom_version }}
-          PUBLISH: ${{ inputs.publish_release }}
           GH_TOKEN: ${{ github.token }}
         run: |
           OUT=$(python3 .github/scripts/next_version.py "$(cat VERSION)" "${BUMP}" "${CUSTOM}")
           echo "${OUT}" | tee -a "${GITHUB_OUTPUT}"
           TAG="v$(sed -n 's/^version=//p' <<< "${OUT}")"
-          if [ "${PUBLISH}" = true ] && gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG}" > /dev/null 2>&1; then
+          if gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG}" > /dev/null 2>&1; then
             echo "::error::Tag ${TAG} already exists"
             exit 1
           fi
@@ -77,15 +71,10 @@ jobs:
           name: release-assets
           path: release-assets/
           retention-days: 7
-      - uses: actions/upload-pages-artifact@v5
-        if: github.event.repository.private == false
-        with:
-          path: web
 
   release:
     name: Release GitHub
     needs: [version, package]
-    if: inputs.publish_release
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -116,17 +105,11 @@ jobs:
 
   pages:
     name: Page d'installation
-    needs: [package, release]
-    # Also runs when the release job was skipped on purpose, never after a failure
-    if: ${{ !failure() && !cancelled() && needs.package.result == 'success' && github.event.repository.private == false }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    needs: [version, release]
     permissions:
+      contents: read
       pages: write
       id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5
+    uses: ./.github/workflows/pages.yml
+    with:
+      tag: v${{ needs.version.outputs.version }}

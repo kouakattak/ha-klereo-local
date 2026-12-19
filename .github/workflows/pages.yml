@@ -1,0 +1,51 @@
+name: Page d'installation
+
+# Publishes web/ with the firmwares of a release that already exists: nothing is compiled here
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      tag:
+        description: "Release dont on prend les firmwares (vide = la dernière)"
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Mise en ligne
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Firmwares de la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          TAG="${TAG:-$(gh release list --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName')}"
+          echo "Release : ${TAG:?aucune release publiée}"
+          gh release download "${TAG}" --dir assets
+          .github/scripts/site.sh "${TAG}" assets web
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web
+      - id: deployment
+        uses: actions/deploy-pages@v5
