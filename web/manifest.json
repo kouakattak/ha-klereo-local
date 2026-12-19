@@ -12,7 +12,12 @@
           "path": "firmware/klereo-local-bridge-xiao-esp32s3.factory.bin",
           "offset": 0
         }
-      ]
+      ],
+      "ota": {
+        "path": "firmware/klereo-local-bridge-xiao-esp32s3.ota.bin",
+        "md5": "0d3966ab9df121959a12100048c3218b",
+        "release_url": "https://github.com/kouakattak/ha-klereo-local/releases"
+      }
     },
     {
       "chipFamily": "ESP32",
@@ -21,7 +26,12 @@
           "path": "firmware/klereo-local-bridge-esp32dev.factory.bin",
           "offset": 0
         }
-      ]
+      ],
+      "ota": {
+        "path": "firmware/klereo-local-bridge-esp32dev.ota.bin",
+        "md5": "374a83fe6f370877906bed6e5a54aefe",
+        "release_url": "https://github.com/kouakattak/ha-klereo-local/releases"
+      }
     }
   ]
 }

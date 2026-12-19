@@ -12,7 +12,12 @@
           "path": "firmware/klereo-local-bridge-heltec-v4.factory.bin",
           "offset": 0
         }
-      ]
+      ],
+      "ota": {
+        "path": "firmware/klereo-local-bridge-heltec-v4.ota.bin",
+        "md5": "69a5071b34a1557abd5937245058f6ad",
+        "release_url": "https://github.com/kouakattak/ha-klereo-local/releases"
+      }
     }
   ]
 }
