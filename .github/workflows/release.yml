@@ -1,0 +1,132 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Incrément de version (none = version actuelle)"
+        required: true
+        default: "none"
+        type: choice
+        options: [none, prerelease, patch, minor, major, custom]
+      custom_version:
+        description: "Version si bump=custom (ex. 0.1.0-beta.1)"
+        default: ""
+        type: string
+      publish_release:
+        description: "Créer le tag et la release. Sinon : compile main et met à jour la page d'installation"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: Version
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: version
+        env:
+          BUMP: ${{ inputs.bump }}
+          CUSTOM: ${{ inputs.custom_version }}
+          PUBLISH: ${{ inputs.publish_release }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OUT=$(python3 .github/scripts/next_version.py "$(cat VERSION)" "${BUMP}" "${CUSTOM}")
+          echo "${OUT}" | tee -a "${GITHUB_OUTPUT}"
+          TAG="v$(sed -n 's/^version=//p' <<< "${OUT}")"
+          if [ "${PUBLISH}" = true ] && gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG}" > /dev/null 2>&1; then
+            echo "::error::Tag ${TAG} already exists"
+            exit 1
+          fi
+
+  build:
+    name: Build
+    needs: version
+    uses: ./.github/workflows/build.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+
+  package:
+    name: Fichiers à publier
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: firmware-*
+          path: dist
+          merge-multiple: true
+      - run: python3 .github/scripts/package.py "${{ needs.version.outputs.version }}" dist web release-assets
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-assets
+          path: release-assets/
+          retention-days: 7
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event.repository.private == false
+        with:
+          path: web
+
+  release:
+    name: Release GitHub
+    needs: [version, package]
+    if: inputs.publish_release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-assets
+          path: release-assets
+      - name: Commit version & tag
+        run: |
+          printf '%s\n' "${VERSION}" > VERSION
+          cp release-assets/manifest*.json web/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add VERSION web/manifest*.json
+          git diff --cached --quiet || git commit -m "chore(release): v${VERSION} [skip ci]"
+          git tag -a "v${VERSION}" -m "Release v${VERSION}"
+          git push --atomic origin HEAD:main "v${VERSION}"
+      - name: Create release
+        run: |
+          gh release create "v${VERSION}" release-assets/* --verify-tag --generate-notes \
+            --title "Klereo Local v${VERSION}" --prerelease=${{ needs.version.outputs.prerelease }}
+
+  pages:
+    name: Page d'installation
+    needs: [package, release]
+    # Also runs when the release job was skipped on purpose, never after a failure
+    if: ${{ !failure() && !cancelled() && needs.package.result == 'success' && github.event.repository.private == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

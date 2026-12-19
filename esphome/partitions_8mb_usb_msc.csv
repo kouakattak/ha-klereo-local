@@ -1,0 +1,11 @@
+# Partition table 8 MB pour Seeed XIAO ESP32-S3 (SKU 102010611)
+# Partition FAT32 dédiée `usb_msc` de 4,375 Mio (4 587 520 octets) afin d'accueillir
+# un `Sauvegarder tout` complet du M9 (`M9F_xxxx.KLR` = 4,00 Mio exacts + `M9P_SAVE.KLR` + FAT32)
+# OU les firmwares officiels (`MKPC` ~332 Ko + `MKAF` ~950 Ko), tout en gardant 2 slots OTA de 1,75 Mio.
+# Name,   Type, SubType,  Offset,   Size,     Flags
+nvs,      data, nvs,      0x9000,   0x5000,
+otadata,  data, ota,      0xE000,   0x2000,
+ota_0,    app,  ota_0,    0x10000,  0x1C0000,
+ota_1,    app,  ota_1,    0x1D0000, 0x1C0000,
+usb_msc,  data, fat,      0x390000, 0x460000,
+coredump, data, coredump, 0x7F0000, 0x10000,

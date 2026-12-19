@@ -1,0 +1,289 @@
+# Appareil principal : Passerelle ESP32 (`Klereo Local Bridge`)
+# Regroupe la configuration de la passerelle, le diagnostic réseau/radio, le RBAC, l'USB, les actions HA et toutes les MAJ.
+
+# Remplacé par la version de release dans les firmwares publiés
+substitutions:
+  firmware_version: "0.1.0-dev"
+
+web_server:
+  sorting_groups:
+    - id: web_grp_pool
+      name: "Qualité de l'eau & Bassin"
+      sorting_weight: -30
+    - id: web_grp_ctrl
+      name: "Pilotage & Consignes"
+      sorting_weight: -20
+    - id: web_grp_bridge
+      name: "Passerelle & Configuration"
+      sorting_weight: -10
+    - id: web_grp_diag
+      name: "Diagnostic & Mises à jour"
+      sorting_weight: 0
+
+api:
+  actions:
+    - action: set_schedule
+      variables:
+        plan_index: int
+        slots: string
+      then:
+        - lambda: |-
+            id(klereo).send_set_plages_spec(plan_index, slots);
+        - api.respond:
+            success: !lambda 'return id(klereo).last_command_ok();'
+            error_message: !lambda 'return id(klereo).last_command_ok() ? std::string("") : id(klereo).last_command_status();'
+            data: !lambda |-
+              root["ok"] = id(klereo).last_command_ok();
+              root["status"] = id(klereo).last_command_status();
+    - action: set_output
+      variables:
+        out_index: int
+        mode: int
+        state: int
+      then:
+        - lambda: |-
+            id(klereo).send_set_out(out_index, mode, state);
+        - api.respond:
+            success: !lambda 'return id(klereo).last_command_ok();'
+            error_message: !lambda 'return id(klereo).last_command_ok() ? std::string("") : id(klereo).last_command_status();'
+            data: !lambda |-
+              root["ok"] = id(klereo).last_command_ok();
+              root["status"] = id(klereo).last_command_status();
+    - action: calibrate_probe
+      variables:
+        probe_index: int
+        ref_value: float
+      then:
+        - lambda: |-
+            id(klereo).send_calibrate_probe(probe_index, ref_value);
+        - api.respond:
+            success: !lambda 'return id(klereo).last_command_ok();'
+            error_message: !lambda 'return id(klereo).last_command_ok() ? std::string("") : id(klereo).last_command_status();'
+            data: !lambda |-
+              root["ok"] = id(klereo).last_command_ok();
+              root["status"] = id(klereo).last_command_status();
+    - action: enable_probe
+      variables:
+        probe_index: int
+        enabled: bool
+      then:
+        - lambda: |-
+            id(klereo).send_enable_probe(probe_index, enabled);
+        - api.respond:
+            success: !lambda 'return id(klereo).last_command_ok();'
+            error_message: !lambda 'return id(klereo).last_command_ok() ? std::string("") : id(klereo).last_command_status();'
+            data: !lambda |-
+              root["ok"] = id(klereo).last_command_ok();
+              root["status"] = id(klereo).last_command_status();
+    - action: set_probe_thresholds
+      variables:
+        probe_index: int
+        min_val: float
+        max_val: float
+      then:
+        - lambda: |-
+            id(klereo).send_set_probe_thresholds(probe_index, min_val, max_val);
+        - api.respond:
+            success: !lambda 'return id(klereo).last_command_ok();'
+            error_message: !lambda 'return id(klereo).last_command_ok() ? std::string("") : id(klereo).last_command_status();'
+            data: !lambda |-
+              root["ok"] = id(klereo).last_command_ok();
+              root["status"] = id(klereo).last_command_status();
+    - action: set_vf_function_speed
+      variables:
+        function_index: int
+        speed: int
+      then:
+        - lambda: |-
+            id(klereo).send_set_vf_function_speed(function_index, speed);
+        - api.respond:
+            success: !lambda 'return id(klereo).last_command_ok();'
+            error_message: !lambda 'return id(klereo).last_command_ok() ? std::string("") : id(klereo).last_command_status();'
+            data: !lambda |-
+              root["ok"] = id(klereo).last_command_ok();
+              root["status"] = id(klereo).last_command_status();
+    - action: write_param_raw
+      variables:
+        offset: int
+        hex_bytes: string
+      then:
+        - lambda: |-
+            id(klereo).send_write_param_hex(offset, hex_bytes);
+        - api.respond:
+            success: !lambda 'return id(klereo).last_command_ok();'
+            error_message: !lambda 'return id(klereo).last_command_ok() ? std::string("") : id(klereo).last_command_status();'
+            data: !lambda |-
+              root["ok"] = id(klereo).last_command_ok();
+              root["status"] = id(klereo).last_command_status();
+    - action: write_extra_param_raw
+      variables:
+        offset: int
+        hex_bytes: string
+      then:
+        - lambda: |-
+            id(klereo).send_write_extra_hex(offset, hex_bytes);
+        - api.respond:
+            success: !lambda 'return id(klereo).last_command_ok();'
+            error_message: !lambda 'return id(klereo).last_command_ok() ? std::string("") : id(klereo).last_command_status();'
+            data: !lambda |-
+              root["ok"] = id(klereo).last_command_ok();
+              root["status"] = id(klereo).last_command_status();
+
+sensor:
+  - platform: wifi_signal
+    name: "Signal Wi-Fi"
+    update_interval: 60s
+    entity_category: diagnostic
+    web_server:
+      sorting_group_id: web_grp_diag
+      sorting_weight: 20
+  - platform: klereo_local
+    rssi:
+      name: "Signal Radio M9"
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 10
+
+binary_sensor:
+  - platform: klereo_local
+    link_ok:
+      name: "Lien Radio M9"
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 5
+    usb_connected_to_m9:
+      name: "ESP Branché sur USB M9"
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 40
+
+switch:
+  - platform: klereo_local
+    discovery_mode:
+      name: "Mode Découverte RF (0 TX)"
+      web_server:
+        sorting_group_id: web_grp_bridge
+        sorting_weight: 30
+    filter_m9_entities:
+      name: "Filtrer Entités selon M9"
+      web_server:
+        sorting_group_id: web_grp_bridge
+        sorting_weight: 40
+    online_firmware_check:
+      name: "Vérif. MAJ Klereo en ligne"
+      web_server:
+        sorting_group_id: web_grp_bridge
+        sorting_weight: 50
+    web_server_enabled:
+      name: "Interface Web Locale"
+      web_server:
+        sorting_group_id: web_grp_bridge
+        sorting_weight: 60
+
+select:
+  - platform: klereo_local
+    access_level:
+      name: "Niveau d'Accès RBAC"
+      web_server:
+        sorting_group_id: web_grp_bridge
+        sorting_weight: 10
+
+button:
+  - platform: restart
+    name: "Redémarrer la Passerelle"
+    entity_category: diagnostic
+    web_server:
+      sorting_group_id: web_grp_diag
+      sorting_weight: 90
+  - platform: klereo_local
+    apply_discovered_ids:
+      name: "Appliquer IDs RF Découverts"
+      web_server:
+        sorting_group_id: web_grp_bridge
+        sorting_weight: 35
+    refresh_m9_hardware:
+      name: "Actualiser Matériel M9"
+      web_server:
+        sorting_group_id: web_grp_bridge
+        sorting_weight: 45
+    check_klereo_updates:
+      name: "Vérifier MAJ Klereo"
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 75
+
+text_sensor:
+  - platform: template
+    name: "Version Firmware Passerelle"
+    icon: mdi:chip
+    entity_category: diagnostic
+    update_interval: 5s
+    lambda: |-
+      static bool published = false;
+      if (published) return {};
+      published = true;
+      return {"${firmware_version}"};
+    web_server:
+      sorting_group_id: web_grp_diag
+      sorting_weight: 10
+  - platform: wifi_info
+    ip_address:
+      name: "Adresse IP"
+      entity_category: diagnostic
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 15
+    ssid:
+      name: "Réseau Wi-Fi"
+      icon: mdi:wifi
+      entity_category: diagnostic
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 16
+  - platform: uptime
+    name: "Uptime Passerelle"
+    update_interval: 29s  # Seconds are only displayed below 30 s
+    format:
+      days: " j"
+      hours: " h"
+      minutes: " min"
+      seconds: " s"
+      separator: " "
+    entity_category: diagnostic
+    web_server:
+      sorting_group_id: web_grp_diag
+      sorting_weight: 30
+  - platform: klereo_local
+    last_command_status:
+      name: "Statut Dernière Action"
+      web_server:
+        sorting_group_id: web_grp_bridge
+        sorting_weight: 5
+    discovery:
+      name: "Découverte RF M9"
+      web_server:
+        sorting_group_id: web_grp_bridge
+        sorting_weight: 25
+    usb_key_status:
+      name: "Clé USB Virtuelle"
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 45
+    klereo_latest_firmware:
+      name: "Dernier Firmware Klereo"
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 70
+
+update:
+  - platform: klereo_local
+    m9_firmware:
+      name: "Firmware Klereo M9"
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 60
+    display_firmware:
+      name: "Firmware Afficheur Klereo"
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 65

@@ -1,0 +1,20 @@
+# Actions stockage USB virtuel sur l'appareil principal Passerelle (TinyUSB MSC — ESP32-S3 8 Mo uniquement)
+# Non inclus sur les cartes ESP32 classiques sans USB OTG (ex. DevKit V1).
+# Le PHY USB OTG reste inactif au boot normal (préserve USB_SERIAL_JTAG / Improv sur PC)
+# jusqu'à activation explicite du switch `Monter Clé USB sur M9` (ou reboot avec `usb_persist_boot`).
+
+switch:
+  - platform: klereo_local
+    usb_virtual_key:
+      name: "Monter Clé USB sur M9"
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 48
+
+button:
+  - platform: klereo_local
+    usb_backup:
+      name: "Sauvegarder M9 sur USB"
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 50

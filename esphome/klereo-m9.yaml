@@ -1,0 +1,922 @@
+# Sous-appareil dédié : Coffret piscine `Klereo Kompact M9` (connecté via la passerelle)
+# Filtrage dynamique au boot (matériel M9 détecté + niveau RBAC actif) :
+# - Capteurs        : mesures & états (Readonly 0), filtrés selon sondes/sorties/VF/électrolyseur présents
+# - Contrôles       : pilotage quotidien (Client 10), visibles selon matériel M9 + RBAC actif
+# - Configuration   : consignes chimie (Avancé 16) + réglages installateur/expert (18/20+), visibles selon RBAC actif
+
+esphome:
+  devices:
+    - id: klereo_m9
+      name: "Klereo Kompact M9"
+      relation: via
+
+sensor:
+  - platform: klereo_local
+    water_temperature:
+      name: "Température Eau"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 10
+    air_temperature:
+      name: "Température Air"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 12
+    air2_temperature:
+      name: "Température Air 2"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 14
+    air3_temperature:
+      name: "Température Air 3"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 15
+    box_temperature:
+      name: "Température Coffret"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 16
+    ph:
+      name: "pH"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 20
+    redox:
+      name: "Redox"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 22
+    chlorine:
+      name: "Chlore"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 24
+    pressure:
+      name: "Pression Filtre"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 30
+    ph_tank_level:
+      name: "Niveau Bidon pH"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 40
+    chlorine_tank_level:
+      name: "Niveau Bidon Désinfectant"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 42
+    flocculant_tank_level:
+      name: "Niveau Bidon Floculant"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 44
+    flow1:
+      name: "Débitmètre 1"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 45
+    flow2:
+      name: "Débitmètre 2"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 46
+    pump_watts:
+      name: "Puissance Pompe"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 50
+    pump_rpm:
+      name: "Vitesse Pompe RPM"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 52
+    pump_flow:
+      name: "Débit Pompe"
+      device_id: klereo_m9
+      disabled_by_default: true
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 54
+    pump_speed_percent:
+      name: "Vitesse Pompe (%)"
+      device_id: klereo_m9
+      disabled_by_default: true
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 56
+    pump_error:
+      name: "Code Erreur Pompe"
+      device_id: klereo_m9
+      disabled_by_default: true
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 58
+    cell_voltage:
+      name: "Tension Cellule"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 60
+    cell_current:
+      name: "Courant Cellule"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 62
+    cell_lifetime_hours:
+      name: "Durée Vie Cellule"
+      device_id: klereo_m9
+      disabled_by_default: true
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 66
+    filtration_today_hours:
+      name: "Filtration Jour"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 70
+    filtration_total_hours:
+      name: "Filtration Totale"
+      device_id: klereo_m9
+      disabled_by_default: true
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 71
+    heating_today_hours:
+      name: "Chauffage Jour"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 72
+    heating_total_hours:
+      name: "Chauffage Total"
+      device_id: klereo_m9
+      disabled_by_default: true
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 73
+    ph_today_ml:
+      name: "Conso pH Jour"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 74
+    ph_total_liters:
+      name: "Conso pH Totale"
+      device_id: klereo_m9
+      disabled_by_default: true
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 75
+    disinfectant_today_ml:
+      name: "Conso Désinfectant Jour"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 76
+    disinfectant_total_liters:
+      name: "Conso Désinfectant Totale"
+      device_id: klereo_m9
+      disabled_by_default: true
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 77
+    hybrid_today_ml:
+      name: "Conso Hybride Jour"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 76
+    hybrid_total_liters:
+      name: "Conso Hybride Totale"
+      device_id: klereo_m9
+      disabled_by_default: true
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 79
+    active_alerts:
+      name: "Alertes Actives"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 89
+    clock_offset:
+      name: "Décalage Horloge M9"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 68
+    electrolyser_temp_a:
+      name: "Température Électrolyseur A"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 69
+    electrolyser_temp_c:
+      name: "Température Électrolyseur C"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 70
+    electrolyser_temp_r:
+      name: "Température Électrolyseur R"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 71
+    electrolyser_gas:
+      name: "Détecteur Gaz Électrolyseur (brut)"
+      device_id: klereo_m9
+      disabled_by_default: true
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 72
+    electrolyser_lifetime:
+      name: "Durée Fonctionnement Électrolyseur"
+      device_id: klereo_m9
+      disabled_by_default: true
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 73
+    lighting_today:
+      name: "Marche Jour Éclairage"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 100
+    lighting_remaining:
+      name: "Temps Restant Éclairage"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 101
+    aux1_today:
+      name: "Marche Jour Auxiliaire 1"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 102
+    aux1_remaining:
+      name: "Temps Restant Auxiliaire 1"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 103
+    aux2_today:
+      name: "Marche Jour Auxiliaire 2"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 104
+    aux2_remaining:
+      name: "Temps Restant Auxiliaire 2"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 105
+    aux3_today:
+      name: "Marche Jour Auxiliaire 3"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 106
+    aux3_remaining:
+      name: "Temps Restant Auxiliaire 3"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 107
+    aux4_today:
+      name: "Marche Jour Auxiliaire 4"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 108
+    aux4_remaining:
+      name: "Temps Restant Auxiliaire 4"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 109
+    regul_duration_hours:
+      name: "Durée Filtration Calculée"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 78
+
+binary_sensor:
+  - platform: klereo_local
+    cover_open:
+      name: "Volet Piscine"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 35
+    filtration_running:
+      name: "Filtration Active"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 48
+    ph_running:
+      name: "Injection pH Active"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 80
+    disinfectant_running:
+      name: "Désinfectant Actif"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 81
+    heater_running:
+      name: "Chauffage Actif"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 82
+    flocculant_running:
+      name: "Floculant Actif"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 83
+    hybrid_running:
+      name: "Hybride Actif"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 84
+    shock_active:
+      name: "Chlore Choc Actif"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 85
+    # Entrées du coffret et du multicapteur : contact fermé (ou 230 V présent sur GH / IJ)
+    input_flow:
+      name: "Flowswitch Multicapteur"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 95
+    input_ab:
+      name: "Contact AB"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 97
+    input_cd:
+      name: "Contact CD"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 99
+    input_ef:
+      name: "Contact EF"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 101
+    input_yz:
+      name: "Contact YZ"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 103
+    input_gh:
+      name: "Entrée GH"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 105
+    input_ij:
+      name: "Entrée IJ"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 107
+    input_mc1:
+      name: "Contact Multicapteur Gen1"
+      device_id: klereo_m9
+      disabled_by_default: true
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 109
+    input_mc2:
+      name: "Contact Multicapteur Gen2"
+      device_id: klereo_m9
+      disabled_by_default: true
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 111
+
+switch:
+  - platform: klereo_local
+    lighting:
+      name: "Éclairage Piscine"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 10
+    aux1:
+      name: "Auxiliaire 1"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 12
+    aux2:
+      name: "Auxiliaire 2"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 14
+    aux3:
+      name: "Auxiliaire 3"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 16
+    aux4:
+      name: "Auxiliaire 4"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 18
+
+select:
+  - platform: klereo_local
+    # Contrôles quotidiens (Client 10)
+    pool_mode:
+      name: "Mode Bassin"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 20
+    filtration_mode:
+      name: "Mode Filtration"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 22
+    lighting_mode:
+      name: "Mode Éclairage"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 24
+    heater_mode:
+      name: "Mode Chauffage"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 26
+    aux1_mode:
+      name: "Mode Auxiliaire 1"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 28
+    aux2_mode:
+      name: "Mode Auxiliaire 2"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 29
+    aux3_mode:
+      name: "Mode Auxiliaire 3"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 30
+    aux4_mode:
+      name: "Mode Auxiliaire 4"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 31
+    # Configuration régulation & matériel (Piscinier 18 / Expert 20)
+    ph_mode:
+      name: "Mode Régulation pH"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 60
+    disinfectant_mode:
+      name: "Mode Régulation Désinfectant"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 61
+    flocculant_mode:
+      name: "Mode Floculant"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 62
+    hybrid_mode:
+      name: "Mode Hybride"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 63
+    trait_type:
+      name: "Type Désinfectant"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 64
+    ph_type:
+      name: "Type Correcteur pH"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 65
+    heater_type:
+      name: "Type Chauffage"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 66
+
+number:
+  - platform: klereo_local
+    # Contrôles quotidiens (Client 10)
+    water_setpoint:
+      name: "Consigne Eau"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 40
+    trait_hold_hours:
+      name: "Suspension Régulation"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 48
+    ph_hold_hours:
+      name: "Suspension pH"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 48
+    # Configuration chimie (Avancé 16)
+    ph_setpoint:
+      name: "Consigne pH"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 42
+    redox_setpoint:
+      name: "Consigne Redox"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 44
+    chlorine_setpoint:
+      name: "Consigne Chlore"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 46
+    lighting_auto_off:
+      name: "Minuterie Éclairage"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 50
+    aux1_auto_off:
+      name: "Minuterie Auxiliaire 1"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 51
+    aux2_auto_off:
+      name: "Minuterie Auxiliaire 2"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 52
+    aux3_auto_off:
+      name: "Minuterie Auxiliaire 3"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 53
+    aux4_auto_off:
+      name: "Minuterie Auxiliaire 4"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 54
+    # Configuration saisonnière / installateur / expert (10 / 16 / 18 / 20)
+    clean_filter_pressure:
+      name: "Seuil Filtre Encrassé"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 70
+    frost_threshold:
+      name: "Seuil Hors-Gel"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 71
+    max_filter_time:
+      name: "Max Filtration Jour"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 72
+    heat_control_time:
+      name: "Surveillance Nuit"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 73
+    vf1_percent:
+      name: "Pompe Vitesse VF1 (%)"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 74
+    vf2_percent:
+      name: "Pompe Vitesse VF2 (%)"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 75
+    vf3_percent:
+      name: "Pompe Vitesse VF3 (%)"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 76
+    vf4_percent:
+      name: "Pompe Vitesse VF4 (%)"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 77
+    pool_volume:
+      name: "Volume Bassin"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 80
+    pump_flow_config:
+      name: "Débit Pompe Config"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 81
+    ph_max_day:
+      name: "Max Jour pH"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 82
+    disinfectant_max_day:
+      name: "Max Jour Désinfectant"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 83
+    shock_offset:
+      name: "Décalage Chlore Choc"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 84
+    display_brightness:
+      name: "Luminosité Afficheur"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 86
+    display_contrast:
+      name: "Contraste Afficheur"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 87
+
+button:
+  - platform: klereo_local
+    sync_clock:
+      name: "Synchroniser Horloge M9"
+      device_id: klereo_m9
+      entity_category: config
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 90
+
+text_sensor:
+  - platform: klereo_local
+    last_alert:
+      name: "Dernière Alerte"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 90
+    alert_list:
+      name: "Liste des Alertes"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 91
+    regulated_schedule:
+      name: "Planning Filtration Régulée"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 21
+    # Rôle donné à chaque entrée dans la configuration du M9
+    input_flow_role:
+      name: "Affectation Flowswitch Multicapteur"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 96
+    input_ab_role:
+      name: "Affectation AB"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 98
+    input_cd_role:
+      name: "Affectation CD"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 100
+    input_ef_role:
+      name: "Affectation EF"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 102
+    input_yz_role:
+      name: "Affectation YZ"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 104
+    input_gh_role:
+      name: "Affectation GH"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 106
+    input_ij_role:
+      name: "Affectation IJ"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 108
+    input_mc1_role:
+      name: "Affectation Multicapteur Gen1"
+      device_id: klereo_m9
+      disabled_by_default: true
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 110
+    input_mc2_role:
+      name: "Affectation Multicapteur Gen2"
+      device_id: klereo_m9
+      disabled_by_default: true
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 112
+    electrolyser_version:
+      name: "Version Électrolyseur"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 66
+    sensor_board_version:
+      name: "Version Carte Capteurs"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_diag
+        sorting_weight: 67
+
+# Plages suivies quand la sortie est en mode « Plages horaires ». Exemple : 08:00-12:00,14:00-18:15
+# Filtration à plusieurs vitesses : 10:00-18:15:1 (le dernier chiffre est la vitesse). « Aucune » efface tout.
+text:
+  - platform: klereo_local
+    filtration_schedule:
+      name: "Plages Filtration"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 23
+    lighting_schedule:
+      name: "Plages Éclairage"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 25
+    aux1_schedule:
+      name: "Plages Auxiliaire 1"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 32
+    aux2_schedule:
+      name: "Plages Auxiliaire 2"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 33
+    aux3_schedule:
+      name: "Plages Auxiliaire 3"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 34
+    aux4_schedule:
+      name: "Plages Auxiliaire 4"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 35
+    # Interdictions et écrémage : le site Connect ne les propose qu'en mode régulé
+    filtration_forbidden:
+      name: "Interdiction Filtration"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 23
+    skimming_schedule:
+      name: "Planning Écrémage"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 23
+    heating_forbidden:
+      name: "Interdiction Chauffage"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 27
+
+event:
+  - platform: klereo_local
+    alert:
+      name: "Alerte M9"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 92

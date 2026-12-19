@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "homeassistant/**"]
+  pull_request:
+    branches: [main]
+    paths-ignore: ["**.md", "homeassistant/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Vérification
+    uses: ./.github/workflows/build.yml

@@ -1,0 +1,90 @@
+# Firmware factory 100 % natif ESPHome — Seeed XIAO ESP32-S3 + Wio-SX1262 (SKU 102010611)
+# - Démarre en mode `discovery_mode: true` (0 TX) + Improv Wi-Fi
+# - Configuration complète dans HA sauvée en NVS + entités natives `update` (ESP32 + Klereo M9/Aff.)
+# - Table de partitions 8 Mo avec FAT32 `usb_msc` (4,375 Mio) dès le 1er flash
+
+substitutions:
+  firmware_version: "0.1.0-dev"
+
+packages:
+  bridge: !include klereo-bridge.yaml
+  usb_storage: !include klereo-usb-storage.yaml
+  klereo_m9: !include klereo-m9.yaml
+
+esphome:
+  name: klereo-local-bridge
+  friendly_name: Klereo Local Bridge
+  name_add_mac_suffix: true
+  project:
+    name: "kouakattak.klereo-local-bridge"
+    version: "${firmware_version}"
+
+esp32:
+  board: seeed_xiao_esp32s3
+  flash_size: 8MB
+  partitions: partitions_8mb_usb_msc.csv
+  framework:
+    type: esp-idf
+
+wifi:
+  ap:
+    ssid: "Klereo-Local-Setup"
+
+captive_portal:
+
+improv_serial:
+
+api:
+
+web_server:
+  port: 80
+  version: 3
+  local: true
+  ota: false
+
+http_request:
+
+ota:
+  - platform: esphome
+  - platform: http_request
+
+logger:
+  level: INFO
+
+time:
+  - platform: homeassistant
+    id: ha_time
+
+spi:
+  clk_pin: GPIO7
+  miso_pin: GPIO8
+  mosi_pin: GPIO9
+
+external_components:
+  - source:
+      type: local
+      path: components
+
+klereo_local:
+  id: klereo
+  cs_pin: GPIO41
+  dio1_pin: GPIO39
+  busy_pin: GPIO40
+  reset_pin: GPIO42
+  rf_switch_pin: GPIO38
+  tcxo_voltage: 1.8V
+  tx_power_dbm: 14
+  mode: coexistence
+  discovery_mode: true
+  access_level: readonly
+  enable_usb_key: true
+  time_id: ha_time
+
+update:
+  - platform: http_request
+    name: "Firmware Passerelle"
+    source: https://kouakattak.github.io/ha-klereo-local/manifest.json
+    update_interval: 6h
+    web_server:
+      sorting_group_id: web_grp_diag
+      sorting_weight: 55

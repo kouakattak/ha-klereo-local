@@ -1,0 +1,114 @@
+# Firmware factory 100 % natif ESPHome — WiFi LoRa 32 V4 (ESP32-S3R2 + SX1262, 16 Mo Flash, USB OTG natif), 863-870 MHz
+# NON TESTÉ SUR MATÉRIEL. Broches et gains d'amplificateur repris du projet Meshtastic (variante heltec_v4).
+# - Démarre en mode `discovery_mode: true` (0 TX) + Improv Wi-Fi
+# - Même table de partitions que le XIAO (clé USB virtuelle de 4,375 Mio) : les 8 Mo suivants restent libres
+# - Écran OLED et GPS non utilisés
+#
+# Amplificateur : GC1109 (cartes V4.2) ou KCT8103L (V4.3), tous deux pilotés ici sans avoir à choisir la révision.
+# Il ajoute 11 à 13 dB à l'émission : `tx_power_dbm: 1` donne 12 à 14 dBm à l'antenne. NE PAS AUGMENTER.
+# En réception, son préamplificateur gonfle le RSSI et le bruit affichés : ne pas les comparer à une autre carte.
+
+substitutions:
+  firmware_version: "0.1.0-dev"
+
+packages:
+  bridge: !include klereo-bridge.yaml
+  usb_storage: !include klereo-usb-storage.yaml
+  klereo_m9: !include klereo-m9.yaml
+
+esphome:
+  name: klereo-local-v4
+  friendly_name: Klereo Local Bridge
+  name_add_mac_suffix: true
+  project:
+    name: "kouakattak.klereo-local-bridge"
+    version: "${firmware_version}"
+
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: esp32s3
+  flash_size: 16MB
+  partitions: partitions_8mb_usb_msc.csv
+  framework:
+    type: esp-idf
+
+wifi:
+  ap:
+    ssid: "Klereo-Local-Setup"
+
+captive_portal:
+
+improv_serial:
+
+api:
+
+web_server:
+  port: 80
+  version: 3
+  local: true
+  ota: false
+
+http_request:
+
+ota:
+  - platform: esphome
+  - platform: http_request
+
+logger:
+  level: INFO
+
+time:
+  - platform: homeassistant
+    id: ha_time
+
+spi:
+  clk_pin: GPIO9
+  miso_pin: GPIO11
+  mosi_pin: GPIO10
+
+# Amplifier supply, then amplifier enable: on before the radio starts
+switch:
+  - platform: gpio
+    id: fem_power
+    pin: GPIO7
+    internal: true
+    restore_mode: ALWAYS_ON
+  - platform: gpio
+    id: fem_enable
+    pin: GPIO2
+    internal: true
+    restore_mode: ALWAYS_ON
+
+external_components:
+  - source:
+      type: local
+      path: components
+
+klereo_local:
+  id: klereo
+  cs_pin: GPIO8
+  dio1_pin: GPIO14
+  busy_pin: GPIO13
+  reset_pin: GPIO12
+  txen_pin:  # GC1109: high = amplifier on while transmitting
+    number: GPIO46
+    ignore_strapping_warning: true
+  rxen_pin:  # KCT8103L: low = receive preamplifier, high while transmitting
+    number: GPIO5
+    inverted: true
+  tcxo_voltage: 1.8V
+  tx_power_dbm: 1
+  mode: coexistence
+  discovery_mode: true
+  access_level: readonly
+  enable_usb_key: true
+  time_id: ha_time
+
+update:
+  - platform: http_request
+    name: "Firmware Passerelle"
+    source: https://kouakattak.github.io/ha-klereo-local/manifest-heltec-v4.json
+    update_interval: 6h
+    web_server:
+      sorting_group_id: web_grp_diag
+      sorting_weight: 55

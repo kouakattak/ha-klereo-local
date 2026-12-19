@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Klereo Local Bridge — Installateur Web</title>
+  <meta name="description" content="Installez Klereo Local Bridge (K-Link 868 MHz, 100 % natif ESPHome / Home Assistant) en 1 clic." />
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #081421;
+      --card: rgba(15, 29, 46, 0.88);
+      --soft: rgba(30, 50, 74, 0.55);
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --ok: #22c55e;
+      --warn-bg: rgba(120, 53, 15, 0.34);
+      --warn-border: #f59e0b;
+      --warn-text: #fde68a;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg: #eef6fb;
+        --card: #ffffff;
+        --soft: #f1f7fc;
+        --border: rgba(15, 23, 42, 0.1);
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #0284c7;
+        --accent-strong: #0369a1;
+        --ok: #16a34a;
+        --warn-bg: #fffbeb;
+        --warn-border: #d97706;
+        --warn-text: #78350f;
+      }
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #eef6fb;
+      --card: #ffffff;
+      --soft: #f1f7fc;
+      --border: rgba(15, 23, 42, 0.1);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-strong: #0369a1;
+      --ok: #16a34a;
+      --warn-bg: #fffbeb;
+      --warn-border: #d97706;
+      --warn-text: #78350f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(700px 320px at 20% -10%, rgba(14, 165, 233, 0.2), transparent 60%),
+        var(--bg);
+      padding: 20px 16px;
+      line-height: 1.5;
+    }
+
+    .wrap { width: 100%; max-width: 600px; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
+    }
+
+    .nav { display: flex; gap: 6px; align-items: center; }
+
+    .pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .pill:hover { border-color: var(--accent); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.25);
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .ver {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
+    }
+
+    .sub {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .cta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 22px 16px;
+      border-radius: 14px;
+      background: var(--soft);
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      text-align: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 26px;
+      border: 0;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent-strong), #06b6d4);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(2, 132, 199, 0.35);
+      transition: transform 0.12s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .hint { font-size: 0.82rem; color: var(--muted); }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0 16px;
+    }
+
+    .step {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 0.83rem;
+    }
+
+    .step strong { display: block; margin-bottom: 2px; font-size: 0.86rem; }
+    .step span { color: var(--muted); }
+
+    .warn {
+      padding: 10px 13px;
+      border-radius: 10px;
+      border-left: 3px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: 0.82rem;
+    }
+
+    footer {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    @media (max-width: 520px) {
+      .steps { grid-template-columns: 1fr; }
+      .card { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">Klereo Local · Home Assistant</div>
+      <div class="nav">
+        <a class="pill" href="https://github.com/kouakattak/ha-klereo-local" target="_blank" rel="noopener">GitHub</a>
+        <a class="pill" href="https://github.com/kouakattak/ha-klereo-local/releases" target="_blank" rel="noopener">Releases</a>
+        <button class="pill" id="themeBtn" type="button" aria-label="Thème">◐</button>
+      </div>
+    </header>
+
+    <main class="card">
+      <div class="meta">
+        <span class="ver"><span class="dot"></span><span id="ver">Chargement…</span></span>
+        <span>XIAO ESP32-S3 · ESP32 DevKit V1</span>
+      </div>
+
+      <h1>Klereo Local Bridge</h1>
+      <p class="sub">Pilotez votre piscine Klereo M9 depuis <strong>Home Assistant</strong>, en local.</p>
+
+      <div class="cta">
+        <esp-web-install-button manifest="./manifest.json">
+          <button slot="activate" class="btn">Installer le firmware</button>
+          <span slot="unsupported" class="hint">Ouvrez cette page dans <strong>Chrome</strong> ou <strong>Edge</strong> sur PC.</span>
+          <span slot="not-allowed" class="hint">Web Serial nécessite <strong>HTTPS</strong>.</span>
+        </esp-web-install-button>
+        <span class="hint">Détection auto ESP32-S3 / ESP32 · Câble USB données · ~45&nbsp;s</span>
+        <esp-web-install-button manifest="./manifest-heltec-v4.json">
+          <button slot="activate" class="pill">Carte WiFi LoRa 32 V4 : firmware séparé (non testé)</button>
+          <span slot="unsupported"></span>
+          <span slot="not-allowed"></span>
+        </esp-web-install-button>
+      </div>
+
+      <div class="steps">
+        <div class="step"><strong>1. Brancher</strong><span>Fixez d'abord l'antenne, puis branchez la carte en USB.</span></div>
+        <div class="step"><strong>2. Installer</strong><span>Cliquez <em>Installer</em> puis configurez le Wi-Fi 2,4&nbsp;GHz.</span></div>
+        <div class="step"><strong>3. Home Assistant</strong><span>Ajoutez la passerelle détectée, puis suivez le <a href="https://github.com/kouakattak/ha-klereo-local/blob/main/docs/INSTALLATION.md" target="_blank" rel="noopener">guide</a>.</span></div>
+      </div>
+
+      <div class="warn">
+        Version bêta, projet non affilié à Klereo. Restez au niveau <strong>Client (10)</strong> ou <strong>Avancé (16)</strong> : au-dessus, vous pouvez modifier le dosage des produits.
+      </div>
+    </main>
+
+    <footer>
+      <a href="https://github.com/kouakattak/ha-klereo-local/blob/main/docs/INSTALLATION.md" target="_blank" rel="noopener">Guide</a>
+      <a href="https://github.com/kouakattak/ha-klereo-local/blob/main/docs/ESPHOME_HA_ARCHI.md" target="_blank" rel="noopener">Architecture &amp; RBAC</a>
+      <a href="https://github.com/kouakattak/ha-klereo-local/blob/main/docs/REVERSE_ENGINEERING.md" target="_blank" rel="noopener">Protocole K-Link</a>
+    </footer>
+  </div>
+
+  <script>
+    fetch("./manifest.json", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((m) => { document.getElementById("ver").textContent = m?.version ? `v${m.version}` : "Prêt"; })
+      .catch(() => { document.getElementById("ver").textContent = "Prêt"; });
+
+    document.getElementById("themeBtn").onclick = () => {
+      const r = document.documentElement;
+      const dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      r.dataset.theme = dark ? "light" : "dark";
+    };
+  </script>
+</body>
+</html>

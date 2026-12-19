@@ -1,0 +1,319 @@
+# Dashboard Home Assistant 100 % natif (zéro carte HACS) — Klereo Local
+# Adapte automatiquement les sections affichées selon `Niveau d'Accès RBAC` (`visibility:` natif HA 2024.6+) :
+#   - Readonly (0)  : supervision & passerelle uniquement (aucun contrôle cliquable)
+#   - Client (10)   : + Pilotage quotidien (Éclairage, Filtration, Chauffage, Aux, Consigne Eau)
+#   - Avancé (16)   : + Consignes & régulation chimie (pH / Redox)
+#   - 18 / 20+      : + Bandeau d'avertissement & Réglages Installateur / Expert (VF1..4, Types, Volume)
+#
+# Installation :
+#   1. Remplacez `XXXXXX` ci-dessous par le suffixe MAC à 6 caractères de votre passerelle (ex. `a1b2c3`).
+#   2. Dans Home Assistant : Nouveau tableau de bord -> Modifier -> Éditeur de configuration brut -> Coller.
+
+views:
+  - title: Piscine Klereo
+    path: piscine-klereo
+    icon: mdi:pool
+    type: sections
+    max_columns: 3
+    sections:
+      # ========================================================================
+      # 1. SUPERVISION BASSIN — Toujours visible (Readonly 0+)
+      # ========================================================================
+      - type: grid
+        cards:
+          - type: heading
+            heading: Qualité de l'eau & Bassin
+            icon: mdi:waves
+          - type: tile
+            entity: sensor.klereo_local_bridge_XXXXXX_temperature_eau
+            name: Eau
+          - type: tile
+            entity: sensor.klereo_local_bridge_XXXXXX_temperature_air
+            name: Air
+          - type: tile
+            entity: sensor.klereo_local_bridge_XXXXXX_ph
+            name: pH
+          - type: tile
+            entity: sensor.klereo_local_bridge_XXXXXX_redox
+            name: Redox
+          - type: tile
+            entity: sensor.klereo_local_bridge_XXXXXX_pression_filtre
+            name: Pression Filtre
+          - type: tile
+            entity: binary_sensor.klereo_local_bridge_XXXXXX_volet_piscine
+            name: Volet
+          - type: tile
+            entity: binary_sensor.klereo_local_bridge_XXXXXX_filtration_active
+            name: Filtration
+          - type: tile
+            entity: sensor.klereo_local_bridge_XXXXXX_puissance_pompe
+            name: Pompe (W)
+          - type: tile
+            entity: sensor.klereo_local_bridge_XXXXXX_vitesse_pompe_rpm
+            name: Pompe (RPM)
+          - type: tile
+            entity: sensor.klereo_local_bridge_XXXXXX_niveau_bidon_ph
+            name: Bidon pH
+          - type: tile
+            entity: sensor.klereo_local_bridge_XXXXXX_niveau_bidon_desinfectant
+            name: Bidon Désinf.
+          - type: entities
+            entities:
+              - entity: sensor.klereo_local_bridge_XXXXXX_filtration_jour
+                name: Filtration jour
+              - entity: sensor.klereo_local_bridge_XXXXXX_duree_filtration_calculee
+                name: Filtration calculée
+              - entity: sensor.klereo_local_bridge_XXXXXX_conso_ph_jour
+                name: Conso pH jour
+              - entity: sensor.klereo_local_bridge_XXXXXX_conso_desinfectant_jour
+                name: Conso désinf. jour
+              - entity: sensor.klereo_local_bridge_XXXXXX_derniere_alerte
+                name: Dernière alerte
+              - entity: sensor.klereo_local_bridge_XXXXXX_alertes_actives
+                name: Alertes actives
+              - entity: sensor.klereo_local_bridge_XXXXXX_liste_des_alertes
+                name: Liste des alertes
+              - entity: event.klereo_local_bridge_XXXXXX_alerte_m9
+                name: Événement alerte M9
+
+      # ========================================================================
+      # 1 bis. ENTRÉES, ÉLECTROLYSEUR — Toujours visible (cartes masquées si le matériel est absent)
+      # ========================================================================
+      - type: grid
+        cards:
+          - type: heading
+            heading: Entrées & Électrolyseur
+            icon: mdi:electric-switch
+          - type: markdown
+            visibility:
+              - condition: state
+                entity: binary_sensor.klereo_local_bridge_XXXXXX_contact_ab
+                state_not: unavailable
+            content: |
+              {% set libelle = {'on': 'actif', 'off': 'inactif'} %}
+              | Entrée | Affectation | État |
+              |---|---|---|
+              {% for nom, etat, role in [
+                ('Flowswitch', 'flowswitch_multicapteur', 'affectation_flowswitch_multicapteur'),
+                ('AB', 'contact_ab', 'affectation_ab'),
+                ('CD', 'contact_cd', 'affectation_cd'),
+                ('EF', 'contact_ef', 'affectation_ef'),
+                ('YZ', 'contact_yz', 'affectation_yz'),
+                ('GH', 'entree_gh', 'affectation_gh'),
+                ('IJ', 'entree_ij', 'affectation_ij')] -%}
+              | **{{ nom }}** | {{ states('sensor.klereo_local_bridge_XXXXXX_' ~ role) | replace('unknown', '—') | replace('unavailable', '—') }} | {{ libelle.get(states('binary_sensor.klereo_local_bridge_XXXXXX_' ~ etat), '—') }} |
+              {% endfor %}
+          - type: entities
+            title: Électrolyseur
+            visibility:
+              - condition: state
+                entity: sensor.klereo_local_bridge_XXXXXX_tension_cellule
+                state_not: unavailable
+            entities:
+              - entity: sensor.klereo_local_bridge_XXXXXX_tension_cellule
+                name: Tension cellule
+              - entity: sensor.klereo_local_bridge_XXXXXX_courant_cellule
+                name: Courant cellule
+              - entity: sensor.klereo_local_bridge_XXXXXX_temperature_electrolyseur_a
+                name: Température A
+              - entity: sensor.klereo_local_bridge_XXXXXX_temperature_electrolyseur_c
+                name: Température C (contrôleur)
+              - entity: sensor.klereo_local_bridge_XXXXXX_temperature_electrolyseur_r
+                name: Température R (redresseur)
+              - entity: sensor.klereo_local_bridge_XXXXXX_duree_fonctionnement_electrolyseur
+                name: Durée de fonctionnement
+              - entity: sensor.klereo_local_bridge_XXXXXX_version_electrolyseur
+                name: Version
+
+      # ========================================================================
+      # 2. PILOTAGE QUOTIDIEN — Masqué en Readonly (0), visible dès Client (10+)
+      # ========================================================================
+      - type: grid
+        visibility:
+          - condition: state
+            entity: select.klereo_local_bridge_XXXXXX_niveau_d_acces_rbac
+            state_not: "Readonly (0)"
+        cards:
+          - type: heading
+            heading: Pilotage Quotidien (Client 10+)
+            icon: mdi:tune
+          - type: tile
+            entity: switch.klereo_local_bridge_XXXXXX_eclairage_piscine
+            name: Éclairage
+          - type: tile
+            entity: switch.klereo_local_bridge_XXXXXX_auxiliaire_1
+            name: Auxiliaire 1
+          - type: tile
+            entity: switch.klereo_local_bridge_XXXXXX_auxiliaire_2
+            name: Auxiliaire 2
+          - type: tile
+            entity: binary_sensor.klereo_local_bridge_XXXXXX_chauffage_actif
+            name: Chauffage
+          - type: entities
+            entities:
+              - entity: select.klereo_local_bridge_XXXXXX_mode_bassin
+                name: Mode Bassin
+              - entity: select.klereo_local_bridge_XXXXXX_mode_filtration
+                name: Mode Filtration
+              - entity: sensor.klereo_local_bridge_XXXXXX_planning_filtration_regulee
+                name: Planning régulé du jour
+              - entity: text.klereo_local_bridge_XXXXXX_plages_filtration
+                name: Plages Filtration
+              - entity: text.klereo_local_bridge_XXXXXX_interdiction_filtration
+                name: Interdiction Filtration
+              - entity: text.klereo_local_bridge_XXXXXX_planning_ecremage
+                name: Planning Écrémage
+              - entity: select.klereo_local_bridge_XXXXXX_mode_eclairage
+                name: Mode Éclairage
+              - entity: text.klereo_local_bridge_XXXXXX_plages_eclairage
+                name: Plages Éclairage
+              - entity: number.klereo_local_bridge_XXXXXX_minuterie_eclairage
+                name: Minuterie Éclairage
+              - entity: sensor.klereo_local_bridge_XXXXXX_temps_restant_eclairage
+                name: Temps restant éclairage
+              - entity: select.klereo_local_bridge_XXXXXX_mode_chauffage
+                name: Mode Chauffage
+              - entity: number.klereo_local_bridge_XXXXXX_consigne_eau
+                name: Consigne Eau
+              - entity: select.klereo_local_bridge_XXXXXX_mode_auxiliaire_1
+                name: Mode Auxiliaire 1
+              - entity: number.klereo_local_bridge_XXXXXX_suspension_regulation
+                name: Suspension régul.
+              - entity: number.klereo_local_bridge_XXXXXX_suspension_ph
+                name: Suspension pH
+              - entity: sensor.klereo_local_bridge_XXXXXX_decalage_horloge_m9
+                name: Décalage horloge M9
+              - entity: button.klereo_local_bridge_XXXXXX_synchroniser_horloge_m9
+                name: Sync. Horloge M9
+
+      # ========================================================================
+      # 3. CONSIGNES CHIMIE — Visible dès Avancé (16+)
+      # ========================================================================
+      - type: grid
+        visibility:
+          - condition: or
+            conditions:
+              - condition: state
+                entity: select.klereo_local_bridge_XXXXXX_niveau_d_acces_rbac
+                state: "Avancé (16)"
+              - condition: state
+                entity: select.klereo_local_bridge_XXXXXX_niveau_d_acces_rbac
+                state: "Piscinier (18)"
+              - condition: state
+                entity: select.klereo_local_bridge_XXXXXX_niveau_d_acces_rbac
+                state: "Expert (20)"
+              - condition: state
+                entity: select.klereo_local_bridge_XXXXXX_niveau_d_acces_rbac
+                state: "S.A.V. (30)"
+              - condition: state
+                entity: select.klereo_local_bridge_XXXXXX_niveau_d_acces_rbac
+                state: "B.E. (40)"
+        cards:
+          - type: heading
+            heading: Consignes Chimie (Avancé 16+)
+            icon: mdi:flask
+          - type: entities
+            entities:
+              - entity: number.klereo_local_bridge_XXXXXX_consigne_ph
+                name: Consigne pH
+              - entity: number.klereo_local_bridge_XXXXXX_consigne_redox
+                name: Consigne Redox
+              - entity: binary_sensor.klereo_local_bridge_XXXXXX_injection_ph_active
+                name: Injection pH
+              - entity: binary_sensor.klereo_local_bridge_XXXXXX_desinfectant_actif
+                name: Désinfectant
+              - entity: binary_sensor.klereo_local_bridge_XXXXXX_chlore_choc_actif
+                name: Chlore Choc
+
+      # ========================================================================
+      # 4. RÉGLAGES INSTALLATEUR / EXPERT — Visible uniquement en 18 / 20+
+      # ========================================================================
+      - type: grid
+        visibility:
+          - condition: or
+            conditions:
+              - condition: state
+                entity: select.klereo_local_bridge_XXXXXX_niveau_d_acces_rbac
+                state: "Piscinier (18)"
+              - condition: state
+                entity: select.klereo_local_bridge_XXXXXX_niveau_d_acces_rbac
+                state: "Expert (20)"
+              - condition: state
+                entity: select.klereo_local_bridge_XXXXXX_niveau_d_acces_rbac
+                state: "S.A.V. (30)"
+              - condition: state
+                entity: select.klereo_local_bridge_XXXXXX_niveau_d_acces_rbac
+                state: "B.E. (40)"
+        cards:
+          - type: heading
+            heading: Réglages Avancés (18 / 20+)
+            icon: mdi:shield-alert
+          - type: markdown
+            content: >
+              ⚠️ **Mode avancé actif** : les paramètres ci-dessous agissent sur le
+              dosage chimique, les vitesses de pompe et les seuils de sécurité.
+          - type: entities
+            entities:
+              - entity: select.klereo_local_bridge_XXXXXX_mode_regulation_ph
+                name: Régulation pH
+              - entity: select.klereo_local_bridge_XXXXXX_mode_regulation_desinfectant
+                name: Régulation Désinf.
+              - entity: number.klereo_local_bridge_XXXXXX_pompe_vitesse_vf1
+                name: Pompe VF1 (%)
+              - entity: number.klereo_local_bridge_XXXXXX_pompe_vitesse_vf2
+                name: Pompe VF2 (%)
+              - entity: number.klereo_local_bridge_XXXXXX_pompe_vitesse_vf3
+                name: Pompe VF3 (%)
+              - entity: number.klereo_local_bridge_XXXXXX_pompe_vitesse_vf4
+                name: Pompe VF4 (%)
+              - entity: select.klereo_local_bridge_XXXXXX_type_desinfectant
+                name: Type Désinfectant
+              - entity: select.klereo_local_bridge_XXXXXX_type_correcteur_ph
+                name: Type Correcteur pH
+              - entity: select.klereo_local_bridge_XXXXXX_type_chauffage
+                name: Type Chauffage
+              - entity: number.klereo_local_bridge_XXXXXX_volume_bassin
+                name: Volume Bassin
+              - entity: number.klereo_local_bridge_XXXXXX_max_jour_ph
+                name: Max Jour pH
+              - entity: number.klereo_local_bridge_XXXXXX_max_jour_desinfectant
+                name: Max Jour Désinf.
+
+      # ========================================================================
+      # 5. PASSERELLE, RBAC & MISES À JOUR — Toujours visible
+      # ========================================================================
+      - type: grid
+        cards:
+          - type: heading
+            heading: Passerelle & Mises à jour
+            icon: mdi:router-wireless
+          - type: entities
+            entities:
+              - entity: select.klereo_local_bridge_XXXXXX_niveau_d_acces_rbac
+                name: Niveau RBAC
+              - entity: sensor.klereo_local_bridge_XXXXXX_statut_derniere_action
+                name: Dernière Action
+              - entity: binary_sensor.klereo_local_bridge_XXXXXX_lien_radio_m9
+                name: Lien Radio M9
+              - entity: sensor.klereo_local_bridge_XXXXXX_signal_radio_m9
+                name: Signal Radio M9
+              - entity: sensor.klereo_local_bridge_XXXXXX_signal_wi_fi
+                name: Signal Wi-Fi
+              - entity: sensor.klereo_local_bridge_XXXXXX_version_firmware_passerelle
+                name: Version
+              - entity: sensor.klereo_local_bridge_XXXXXX_adresse_ip
+                name: Adresse IP
+              - entity: switch.klereo_local_bridge_XXXXXX_interface_web_locale
+                name: Interface Web
+              - entity: update.klereo_local_bridge_XXXXXX_firmware_passerelle
+                name: FW Passerelle
+              - entity: update.klereo_local_bridge_XXXXXX_firmware_klereo_m9
+                name: FW Klereo M9
+              - entity: update.klereo_local_bridge_XXXXXX_firmware_afficheur_klereo
+                name: FW Afficheur
+              - entity: sensor.klereo_local_bridge_XXXXXX_dernier_firmware_klereo
+                name: Dernier FW Klereo
+              - entity: sensor.klereo_local_bridge_XXXXXX_version_carte_capteurs
+                name: Version carte capteurs
+              - entity: button.klereo_local_bridge_XXXXXX_redemarrer_la_passerelle
+                name: Redémarrer ESP

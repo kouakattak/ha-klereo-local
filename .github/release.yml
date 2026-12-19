@@ -1,0 +1,34 @@
+changelog:
+  exclude:
+    labels:
+      - ignore-for-release
+    authors:
+      - dependabot
+  categories:
+    - title: "⚠️ Changements majeurs / Breaking Changes"
+      labels:
+        - breaking
+    - title: "✨ Nouveautés"
+      labels:
+        - enhancement
+        - feature
+    - title: "🐛 Corrections"
+      labels:
+        - bug
+        - fix
+    - title: "📡 Firmware ESPHome & Radio K-Link"
+      labels:
+        - esphome
+        - firmware
+        - hardware
+        - radio
+        - usb-ota
+    - title: "🏠 Expérience Home Assistant"
+      labels:
+        - home-assistant
+    - title: "📚 Documentation"
+      labels:
+        - documentation
+    - title: "🔧 Maintenance & CI"
+      labels:
+        - "*"

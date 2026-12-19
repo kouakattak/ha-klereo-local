@@ -1,0 +1,27 @@
+{
+  "name": "Klereo Local Bridge",
+  "version": "0.2.0-beta.1",
+  "home_assistant_domain": "esphome",
+  "new_install_prompt_erase": true,
+  "new_install_improv_wait_time": 10,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "firmware/klereo-local-bridge-xiao-esp32s3.factory.bin",
+          "offset": 0
+        }
+      ]
+    },
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        {
+          "path": "firmware/klereo-local-bridge-esp32dev.factory.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}

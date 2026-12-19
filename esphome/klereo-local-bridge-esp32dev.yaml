@@ -1,0 +1,86 @@
+# Firmware factory 100 % natif ESPHome — ESP32 classique (DevKit V1, 4 Mo Flash)
+# - Démarre en mode `discovery_mode: true` (0 TX) + Improv Wi-Fi
+# - Configuration complète dans HA sauvée en NVS + entités natives `update` (ESP32 + Klereo M9/Aff.)
+# - Brochage VSPI par défaut pour module SX1262 externe (GPIO18/19/23, CS=5, DIO1=4, BUSY=16, RESET=17)
+
+substitutions:
+  firmware_version: "0.1.0-dev"
+
+packages:
+  bridge: !include klereo-bridge.yaml
+  klereo_m9: !include klereo-m9.yaml
+
+esphome:
+  name: klereo-local-esp32
+  friendly_name: Klereo Local Bridge
+  name_add_mac_suffix: true
+  project:
+    name: "kouakattak.klereo-local-bridge"
+    version: "${firmware_version}"
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+wifi:
+  ap:
+    ssid: "Klereo-Local-Setup"
+
+captive_portal:
+
+improv_serial:
+
+api:
+
+web_server:
+  port: 80
+  version: 3
+  local: true
+  ota: false
+
+http_request:
+
+ota:
+  - platform: esphome
+  - platform: http_request
+
+logger:
+  level: INFO
+
+time:
+  - platform: homeassistant
+    id: ha_time
+
+spi:
+  clk_pin: GPIO18
+  miso_pin: GPIO19
+  mosi_pin: GPIO23
+
+external_components:
+  - source:
+      type: local
+      path: components
+
+klereo_local:
+  id: klereo
+  cs_pin: GPIO5
+  dio1_pin: GPIO4
+  busy_pin: GPIO16
+  reset_pin: GPIO17
+  tcxo_voltage: 1.8V  # Waveshare Pico-LoRa-SX1262 / Core1262; "none" for a module with a plain crystal
+  tx_power_dbm: 14
+  mode: coexistence
+  discovery_mode: true
+  access_level: readonly
+  enable_usb_key: false
+  time_id: ha_time
+
+update:
+  - platform: http_request
+    name: "Firmware Passerelle"
+    source: https://kouakattak.github.io/ha-klereo-local/manifest.json
+    update_interval: 6h
+    web_server:
+      sorting_group_id: web_grp_diag
+      sorting_weight: 55

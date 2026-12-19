@@ -1,0 +1,19 @@
+# CI only: XIAO firmware with the console on UART0, because QEMU does not emulate USB_SERIAL_JTAG
+packages:
+  base: !include klereo-local-bridge-factory.yaml
+
+esphome:
+  name: klereo-local-bridge-qemu
+
+esp32:
+  framework:
+    sdkconfig_options:
+      CONFIG_ESP_CONSOLE_UART_DEFAULT: "y"
+      CONFIG_ESP_CONSOLE_SECONDARY_NONE: "y"
+
+spi:
+  interface: software
+
+logger:
+  level: DEBUG
+  hardware_uart: UART0

@@ -1,0 +1,71 @@
+# Exemple de configuration ESPHome personnalisable — Seeed XIAO ESP32-S3 + Wio-SX1262 (SKU 102010611)
+# 1. Copiez `secrets.example.yaml` vers `secrets.yaml` et remplissez vos identifiants.
+# 2. Copiez ce fichier vers `klereo-local-bridge.yaml` puis lancez `esphome run klereo-local-bridge.yaml`.
+
+packages:
+  bridge: !include klereo-bridge.yaml
+  usb_storage: !include klereo-usb-storage.yaml
+  klereo_m9: !include klereo-m9.yaml
+
+esphome:
+  name: klereo-local-bridge
+  friendly_name: Klereo Local
+
+esp32:
+  board: seeed_xiao_esp32s3
+  flash_size: 8MB
+  partitions: partitions_8mb_usb_msc.csv
+  framework:
+    type: esp-idf
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+api:
+  encryption:
+    key: !secret ha_api_key
+
+web_server:
+  port: 80
+  version: 3
+  local: true
+  ota: false
+
+ota:
+  - platform: esphome
+    encryption: {}
+
+logger:
+  level: INFO
+
+time:
+  - platform: homeassistant
+    id: ha_time
+
+spi:
+  clk_pin: GPIO7
+  miso_pin: GPIO8
+  mosi_pin: GPIO9
+
+external_components:
+  - source:
+      type: local
+      path: components
+
+klereo_local:
+  id: klereo
+  cs_pin: GPIO41
+  dio1_pin: GPIO39
+  busy_pin: GPIO40
+  reset_pin: GPIO42
+  rf_switch_pin: GPIO38
+  tcxo_voltage: 1.8V
+  tx_power_dbm: 14
+  m9_address: !secret klereo_m9_address
+  connect_address: !secret klereo_connect_address
+  mode: coexistence            # seul mode disponible (standalone verrouillé, validation matérielle à venir)
+  discovery_mode: false        # true = écoute seule (0 TX) pour découvrir vos IDs RF
+  access_level: advanced       # readonly(0) | client(10) | advanced(16) | piscinier(18) | expert(20) | sav(30) | be(40)
+  enable_usb_key: true         # Clé USB FAT32 virtuelle sur XIAO ESP32-S3 (lazy init: n'interfère pas avec USB_SERIAL_JTAG)
+  time_id: ha_time

@@ -1,0 +1,125 @@
+# Shared by ci.yml and release.yml: tests, firmwares for every board, emulated boot
+name: Build
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: "Firmware version (default: content of VERSION)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [release, sanitize]
+    steps:
+      - uses: actions/checkout@v7
+      - run: tests/run.sh ${{ matrix.mode }}
+
+  firmware:
+    name: Firmware ${{ matrix.target }}
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container:
+      image: ghcr.io/esphome/esphome:2026.12.1  # Pinned: bump on purpose, with the cache key below
+    strategy:
+      matrix:
+        include:
+          - { target: xiao-esp32s3, config: klereo-local-bridge-factory, chip: esp32s3 }
+          - { target: esp32dev, config: klereo-local-bridge-esp32dev, chip: esp32 }
+          - { target: heltec-v4, config: klereo-local-bridge-heltec-v4, chip: esp32s3 }
+          - { target: qemu, config: klereo-local-bridge-qemu, chip: esp32s3 }
+    env:
+      XDG_CACHE_HOME: ${{ github.workspace }}/.cache
+    steps:
+      - uses: actions/checkout@v7
+
+      # Toolchain only: firmwares are always compiled from scratch
+      - name: Cache toolchain
+        uses: actions/cache@v6
+        with:
+          path: ${{ github.workspace }}/.cache/esphome
+          key: toolchain-2026.12.1-${{ matrix.chip }}
+
+      - name: Check example config
+        if: matrix.target == 'xiao-esp32s3'
+        working-directory: esphome
+        run: |
+          KEY=$(head -c 32 /dev/urandom | base64 -w0)
+          sed "s|CLE_API_ESPHOME_32_OCTETS_BASE64|${KEY}|" secrets.example.yaml > secrets.yaml
+          esphome config klereo-local-bridge.example.yaml > /tmp/example.out || { cat /tmp/example.out; exit 1; }
+          rm secrets.yaml
+
+      - name: Compile
+        working-directory: esphome
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          esphome -s firmware_version "${VERSION:-$(tr -d '[:space:]' < ../VERSION)}" compile ${{ matrix.config }}.yaml
+          mkdir -p ../dist
+          for KIND in factory ota; do
+            BIN=$(find .esphome/build -name "*.${KIND}.bin" | head -n 1)
+            [ -n "${BIN}" ] || { echo "::error::${KIND}.bin not found"; exit 1; }
+            cp "${BIN}" "../dist/klereo-local-bridge-${{ matrix.target }}.${KIND}.bin"
+          done
+          ls -l ../dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.target == 'qemu' && 'qemu-image' || format('firmware-{0}', matrix.target) }}
+          path: dist/
+          retention-days: 7
+
+  boot:
+    name: Démarrage émulé (ESP32-S3)
+    needs: firmware
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      QEMU_TAG: esp-develop-9.2.2-20261109
+      QEMU_ARCHIVE: qemu-xtensa-softmmu-esp_develop_9.2.2_20261109-x86_64-linux-gnu.tar.xz
+      QEMU_SHA256: "fbc3bffa9fa71192847969a627a584aabe2e86d85bed4902a096ff06c2b8a815"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: qemu-image
+          path: dist
+
+      - name: Cache QEMU
+        id: qemu
+        uses: actions/cache@v6
+        with:
+          path: ~/qemu
+          key: ${{ env.QEMU_TAG }}
+
+      - name: Download QEMU
+        if: steps.qemu.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL --retry 3 -o /tmp/qemu.tar.xz "https://github.com/espressif/qemu/releases/download/${QEMU_TAG}/${QEMU_ARCHIVE}"
+          echo "${QEMU_SHA256}  /tmp/qemu.tar.xz" | sha256sum -c
+          mkdir -p ~/qemu
+          tar -xf /tmp/qemu.tar.xz -C ~/qemu
+
+      - name: Install QEMU libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libgcrypt20 libglib2.0-0 libpixman-1-0 libsdl2-2.0-0 libslirp0
+
+      - name: Boot
+        run: tests/qemu_boot.sh "$(find ~/qemu -name qemu-system-xtensa -type f | head -n 1)" dist/klereo-local-bridge-qemu.factory.bin
