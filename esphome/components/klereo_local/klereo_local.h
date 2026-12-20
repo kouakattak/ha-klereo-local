@@ -246,6 +246,8 @@ class KlereoLocalHub : public esphome::Component {
   bool last_command_ok() const { return last_cmd_ok_; }
   // True when the last accepted command is waiting for the M9 (false = nothing to send, value already identical)
   bool last_command_queued() const { return last_cmd_queued_; }
+  // True while a frame is being received or sent: not the time to block loop()
+  bool is_radio_busy() const { return sync_pending_ || tx_state_ != TxState::IDLE; }
   bool is_tx_idle() const { return tx_state_ == TxState::IDLE && user_queue_.empty(); }
   uint32_t tx_airtime_last_hour_ms();
   float noise_floor_dbm() const;

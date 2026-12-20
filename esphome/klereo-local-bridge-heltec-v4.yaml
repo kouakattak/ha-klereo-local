@@ -2,7 +2,7 @@
 # NON TESTÉ SUR MATÉRIEL. Broches et gains d'amplificateur repris du projet Meshtastic (variante heltec_v4).
 # - Démarre en mode `discovery_mode: true` (0 TX) + Improv Wi-Fi
 # - Même table de partitions que le XIAO (clé USB virtuelle de 4,375 Mio) : les 8 Mo suivants restent libres
-# - Écran OLED et GPS non utilisés
+# - Écran OLED : mesures de la piscine, une page toutes les 5 s (interrupteur « Écran »). GPS non utilisé
 #
 # Amplificateur : GC1109 (cartes V4.2) ou KCT8103L (V4.3), tous deux pilotés ici sans avoir à choisir la révision.
 # Il ajoute 11 à 13 dB à l'émission : `tx_power_dbm: 1` donne 12 à 14 dBm à l'antenne. NE PAS AUGMENTER.
@@ -78,6 +78,99 @@ switch:
     pin: GPIO2
     internal: true
     restore_mode: ALWAYS_ON
+
+  - platform: gpio
+    id: oled_power  # Vext, active low
+    pin:
+      number: GPIO36
+      inverted: true
+    internal: true
+    restore_mode: ALWAYS_ON
+  - platform: template
+    id: screen_on
+    name: "Écran"
+    icon: mdi:monitor-small
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    turn_on_action:
+      - lambda: "id(oled).turn_on();"
+    turn_off_action:
+      - lambda: "id(oled).turn_off();"
+    web_server:
+      sorting_group_id: web_grp_bridge
+      sorting_weight: 70
+
+i2c:
+  sda: GPIO17
+  scl: GPIO18
+  frequency: 400kHz
+  scan: false
+
+font:
+  - file: "gfonts://Roboto"
+    id: font_small
+    size: 12
+    glyphsets: GF_Latin_Core
+    ignore_missing_glyphs: true
+  - file: "gfonts://Roboto@500"
+    id: font_big
+    size: 26
+    glyphs: "0123456789.-°"
+
+display:
+  - platform: ssd1306_i2c
+    id: oled
+    model: "SSD1306 128x64"
+    address: 0x3C
+    reset_pin: GPIO21
+    contrast: 40%
+    update_interval: never
+    lambda: |-
+      static uint8_t page = 0;
+      auto *small = id(font_small);
+      const bool link = id(bridge_link).state;
+      const bool searching = id(klereo).discovery_mode();
+      // Without a link, only the network page is useful
+      if (!link) page = 2;
+
+      it.print(0, 0, small, page == 0 ? "Qualité eau" : page == 1 ? "Températures" : "Klereo Local");
+      it.print(127, 0, small, TextAlign::TOP_RIGHT, link ? "M9 OK" : "M9 --");
+      it.horizontal_line(0, 15, 128);
+
+      auto value = [&](int x, const char *label, const char *fmt, float v) {
+        it.print(x, 17, small, TextAlign::TOP_CENTER, label);
+        if (std::isnan(v)) it.print(x, 29, id(font_big), TextAlign::TOP_CENTER, "--");
+        else it.printf(x, 29, id(font_big), TextAlign::TOP_CENTER, fmt, v);
+      };
+      if (page == 0) {
+        value(32, "pH", "%.2f", id(m9_ph).state);
+        value(96, "Redox mV", "%.0f", id(m9_redox).state);
+      } else if (page == 1) {
+        value(32, "Eau", "%.1f°", id(m9_water).state);
+        value(96, "Air", "%.1f°", id(m9_air).state);
+      } else {
+        if (searching) it.print(0, 18, small, "Recherche du coffret");
+        else if (!link) it.print(0, 18, small, "Coffret non reçu");
+        else {
+          const int alerts = std::isnan(id(m9_alerts).state) ? 0 : static_cast<int>(id(m9_alerts).state);
+          it.printf(0, 18, small, "Filtration : %s", !id(m9_filtration).has_state() ? "--" : id(m9_filtration).state ? "marche" : "arrêt");
+          it.printf(0, 33, small, "Alertes : %d", alerts);
+        }
+        it.print(0, 49, small, id(bridge_ip).state.empty() ? "Wi-Fi non connecté" : id(bridge_ip).state.c_str());
+      }
+      page = (page + 1) % 3;
+
+# Sending a picture blocks for ~30 ms: wait until no frame is on air
+interval:
+  - interval: 250ms
+    then:
+      - lambda: |-
+          static uint32_t last = 0;
+          if (!id(screen_on).state || id(klereo).is_radio_busy()) return;
+          if (last != 0 && millis() - last < 5000) return;
+          last = millis();
+          id(oled).update();
 
 external_components:
   - source:

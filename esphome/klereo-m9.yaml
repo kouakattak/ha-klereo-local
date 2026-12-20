@@ -13,12 +13,14 @@ esphome:
 sensor:
   - platform: klereo_local
     water_temperature:
+      id: m9_water
       name: "Température Eau"
       device_id: klereo_m9
       web_server:
         sorting_group_id: web_grp_pool
         sorting_weight: 10
     air_temperature:
+      id: m9_air
       name: "Température Air"
       device_id: klereo_m9
       web_server:
@@ -43,12 +45,14 @@ sensor:
         sorting_group_id: web_grp_pool
         sorting_weight: 16
     ph:
+      id: m9_ph
       name: "pH"
       device_id: klereo_m9
       web_server:
         sorting_group_id: web_grp_pool
         sorting_weight: 20
     redox:
+      id: m9_redox
       name: "Redox"
       device_id: klereo_m9
       web_server:
@@ -214,6 +218,7 @@ sensor:
         sorting_group_id: web_grp_pool
         sorting_weight: 79
     active_alerts:
+      id: m9_alerts
       name: "Alertes Actives"
       device_id: klereo_m9
       web_server:
@@ -333,6 +338,7 @@ binary_sensor:
         sorting_group_id: web_grp_pool
         sorting_weight: 35
     filtration_running:
+      id: m9_filtration
       name: "Filtration Active"
       device_id: klereo_m9
       web_server:

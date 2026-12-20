@@ -147,6 +147,7 @@ sensor:
 binary_sensor:
   - platform: klereo_local
     link_ok:
+      id: bridge_link
       name: "Lien Radio M9"
       web_server:
         sorting_group_id: web_grp_diag
@@ -228,6 +229,7 @@ text_sensor:
       sorting_weight: 10
   - platform: wifi_info
     ip_address:
+      id: bridge_ip
       name: "Adresse IP"
       entity_category: diagnostic
       web_server:

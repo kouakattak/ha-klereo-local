@@ -8,7 +8,7 @@ Comptez environ 10 minutes. Il faut un coffret **Klereo M9**, son boîtier **Con
 |---|---|
 | **Seeed XIAO ESP32-S3 + Wio-SX1262** (`102010611`) | **Recommandée** : rien à souder, antenne fournie |
 | ESP32 DevKit V1 + module SX1262 868 MHz | Si vous savez câbler ([branchements](#câblage-du-devkit-v1)) |
-| WiFi LoRa 32 V4 (863-870 MHz) | Jamais testée |
+| WiFi LoRa 32 V4 (863-870 MHz) | Tout-en-un avec écran. Réception vérifiée sur un vrai coffret |
 
 Prévoyez aussi un câble **USB de données** et un chargeur 5 V / 1 A.
 

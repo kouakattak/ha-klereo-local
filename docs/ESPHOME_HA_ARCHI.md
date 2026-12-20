@@ -42,7 +42,7 @@ Ne publiez jamais vos identifiants. Ceux de ce dépôt (`AABBCC`, `112233`…) s
 | TCXO | `DIO3`, 1,8 V | `DIO3`, 1,8 V |
 | Clé USB virtuelle | Oui | Non |
 
-La WiFi LoRa 32 V4 a son propre firmware : [`klereo-local-bridge-heltec-v4.yaml`](../esphome/klereo-local-bridge-heltec-v4.yaml). Son amplificateur est déjà pris en compte : n'augmentez pas `tx_power_dbm`.
+La WiFi LoRa 32 V4 a son propre firmware : [`klereo-local-bridge-heltec-v4.yaml`](../esphome/klereo-local-bridge-heltec-v4.yaml). Son amplificateur est déjà pris en compte : n'augmentez pas `tx_power_dbm`. Son écran affiche pH, Redox, températures, filtration et alertes, une page toutes les 5 s ; l'image n'est envoyée que lorsque la radio est au repos.
 
 ### Options matérielles
 
