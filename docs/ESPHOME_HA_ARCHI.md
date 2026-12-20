@@ -76,7 +76,7 @@ Exemple complet : [`klereo-local-bridge.example.yaml`](../esphome/klereo-local-b
 **Réception**
 - Le premier octet reçu après le sync word est `src[0]`, déjà aligné.
 - Après une commande, la longueur attendue est connue : 36 octets bruts pour `84`, 80 pour `96`/`89`, 164 pour `AE`.
-- En écoute, le buffer (240 octets) est lu sur `RxDone` ou 135 ms après le sync word. Il contient en général la question et la réponse. Il est aussi relu pendant la réception : dès qu'une réponse est complète, l'écoute est relancée. Sans cela, la valeur des sondes serait coupée, car le Connect enchaîne deux questions (`06` puis `05`) en 70 ms.
+- En écoute, le buffer (240 octets) est lu sur `RxDone` ou 135 ms après le sync word. Il contient en général la question et la réponse. Il est aussi relu pendant la réception : dès qu'une réponse est complète, l'écoute est relancée. Sans cela, la valeur des sondes serait coupée, car le Connect enchaîne deux questions (`06` puis `05`) en 70 ms. `DIO1` réveille la boucle principale dès l'arrivée d'une trame. Mesuré sur une V4 placée loin du coffret : 97 % des réponses reçues.
 - Le M9 répond environ 0,26 ms après la fin des données. Le détecteur de préambule est coupé pendant cette attente, ce qui laisse environ 0,8 ms de marge (mesurée au RTL-SDR, à confirmer avec le vrai module).
 
 **Émission**

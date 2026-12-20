@@ -37,7 +37,9 @@ class SPIDevice {
   void write_array(const uint8_t *data, size_t len) {
     mock_spi_log().back().insert(mock_spi_log().back().end(), data, data + len);
   }
-  void read_array(uint8_t *, size_t) {}
+  void read_array(uint8_t *out, size_t len) {
+    for (size_t i = 0; i < len; ++i) out[i] = read_byte();
+  }
 };
 }  // namespace spi
 }  // namespace esphome

@@ -1846,9 +1846,11 @@ static void test_passive_frame_not_lost_and_radio_recovery() {
 static void test_probe_burst_is_not_truncated() {
   for (uint32_t loop_ms : {1u, 5u, 11u, 16u}) {
     Rig r(AccessLevel::READONLY);
-    sensor::Sensor s_ph, s_redox;
+    sensor::Sensor s_ph, s_redox, s_rssi;
     r.hub.set_ph_sensor(&s_ph);
     r.hub.set_redox_sensor(&s_redox);
+    r.hub.set_rssi_sensor(&s_rssi);
+    r.radio.noise_rssi = -57;  // Level while the M9 replies, the Connect being at -63
     r.hub.setup();
     auto q_raw = [](const std::vector<uint8_t> &q) {
       return encode_tx_after_sync(MOCK_CONNECT_ADDR, MOCK_M9_ADDR, q.data(), q.size(), 0x0043);
@@ -1867,6 +1869,7 @@ static void test_probe_burst_is_not_truncated() {
     run_for(r.hub, t + 300, loop_ms);
     assert(std::fabs(s_ph.state - 7.25f) < 0.01f);
     assert(s_redox.state == 710.0f);
+    assert(s_rssi.state == -57.0f);
   }
   std::printf("[PASS] test_probe_burst_is_not_truncated\n");
 }

@@ -229,6 +229,7 @@ void KlereoLocalHub::setup() {
     return;
   }
 
+  attach_radio_interrupt();
   // Enter continuous passive RX (240 B buffer fits even longest 0x0F=228 B or Q+R pairs)
   radio_iface_->start_rx(240, 0);
   ESP_LOGI(TAG,
@@ -299,6 +300,7 @@ void KlereoLocalHub::poll_radio_health(uint32_t now) {
   cancel_all_jobs("radio SX1262 réinitialisée");
   set_sync_pending(false);
   if (radio_iface_->begin()) {
+    attach_radio_interrupt();
     radio_iface_->start_rx(240, 0);
     last_radio_retry_ms_ = 0;
   } else {
@@ -341,6 +343,7 @@ void KlereoLocalHub::process_rx() {
     if ((irq & Sx1262Fsk::IRQ_SYNC_WORD_VALID) && !sync_pending_) {
       set_sync_pending(true);
       sync_detected_ms_ = last_peek_ms_ = now;
+      reply_rssi_ = 0;
       radio_iface_->clear_irq_status(Sx1262Fsk::IRQ_SYNC_WORD_VALID);
     }
   }
@@ -348,6 +351,13 @@ void KlereoLocalHub::process_rx() {
   // 240 raw bytes last 123 ms at 15625 sym/s: if RxDone has not fired after 135 ms, read what arrived and re-arm RX.
   if (sync_pending_ && (now - sync_detected_ms_ >= 135u)) read_passive_frames();
   else if (sync_pending_) peek_passive_frames(now);
+}
+
+// DIO1 wakes loop() at once: by default it runs every 16 ms, too slow to see the end of a request (18 ms).
+void KlereoLocalHub::attach_radio_interrupt() {
+#ifdef USE_ESP32
+  esphome::setup_wake_interrupt(radio_cfg_.dio1_pin, this, esphome::gpio::INTERRUPT_RISING_EDGE);
+#endif
 }
 
 void KlereoLocalHub::set_sync_pending(bool pending) {
@@ -365,6 +375,8 @@ void KlereoLocalHub::peek_passive_frames(uint32_t now) {
   // The chip buffer still holds older frames: only look at what has been received since the sync word (1.95 B/ms)
   const uint32_t received = (now - sync_detected_ms_ - 1u) * 125u / 64u;
   if (received < 44) return;  // Shortest reply
+  // The packet RSSI is the level of the Connect, whose request opened the window. A usual request ends after 18 ms.
+  if (reply_rssi_ == 0 && now - sync_detected_ms_ >= 26u) reply_rssi_ = radio_iface_->get_rssi_inst();
   uint8_t raw[240] = {};
   const uint8_t len = static_cast<uint8_t>(std::min<uint32_t>(received, sizeof(raw)));
   if (!radio_iface_->read_rx_buffer(raw, len, 0)) return;  // Readable while receiving
@@ -376,7 +388,8 @@ void KlereoLocalHub::peek_passive_frames(uint32_t now) {
   radio_iface_->clear_irq_status(0xFFFF);
   set_sync_pending(false);
   radio_iface_->start_rx(240, 0);
-  for (const auto &f : frames) handle_decoded_frame(f, rssi);
+  const bool after_request = frames.front().is_request() && reply_rssi_ != 0;
+  for (const auto &f : frames) handle_decoded_frame(f, after_request && f.is_response() ? reply_rssi_ : rssi);
 }
 
 void KlereoLocalHub::read_passive_frames() {

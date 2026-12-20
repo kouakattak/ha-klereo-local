@@ -456,6 +456,7 @@ class KlereoLocalHub : public esphome::Component {
   void process_rx();
   void read_passive_frames();
   void peek_passive_frames(uint32_t now);
+  void attach_radio_interrupt();
   void set_sync_pending(bool pending);
 
   // Non-blocking transmitter: CCA -> TX -> RX, one step per loop(). Only the TX -> RX turnaround is awaited.
@@ -549,6 +550,7 @@ class KlereoLocalHub : public esphome::Component {
   bool sync_pending_ = false;
   uint32_t sync_detected_ms_ = 0;
   uint32_t last_peek_ms_ = 0;
+  int8_t reply_rssi_ = 0;  // Sampled while the M9 replies (0 = not yet)
   uint32_t last_m9_rx_ms_ = 0;
   uint32_t last_rssi_publish_ms_ = 0;
   uint32_t last_tx_end_ms_ = 0;

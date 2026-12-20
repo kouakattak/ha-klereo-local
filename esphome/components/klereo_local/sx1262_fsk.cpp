@@ -313,9 +313,7 @@ bool Sx1262Fsk::read_rx_buffer(uint8_t *out, uint8_t len, uint8_t offset) {
   this->write_byte(OP_READ_BUF);
   this->write_byte(offset);
   this->write_byte(0x00);  // NOP status byte
-  for (uint8_t i = 0; i < len; ++i) {
-    out[i] = this->read_byte();
-  }
+  this->read_array(out, len);  // One transfer: byte by byte, 64 bytes take almost 1 ms
   this->disable();
   return true;
 }
