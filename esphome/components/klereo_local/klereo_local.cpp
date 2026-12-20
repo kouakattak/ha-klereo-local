@@ -899,6 +899,7 @@ void KlereoLocalHub::apply_hardware_entity_filtering() {
   for (auto *s : s_elec_temp_) hide_unless(s, has_elec);
   hide_unless(s_elec_gas_, has_elec);
   hide_unless(s_elec_lifetime_, has_elec);
+  hide_unless(s_elec_min_temp_, has_elec);
   for (size_t i = 0; i < 5; ++i) {
     hide_unless(s_out_today_[i], has_out(kTimedOutIdx[i]));
     hide_unless(s_out_remaining_[i], has_out(kTimedOutIdx[i]));

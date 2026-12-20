@@ -2344,6 +2344,8 @@ static void test_hybrid_electrolyser_and_output_times() {
   r.hub.set_electrolyser_temp_r_sensor(&tr);
   r.hub.set_electrolyser_gas_sensor(&gas);
   r.hub.set_electrolyser_lifetime_sensor(&life);
+  sensor::Sensor min_t;
+  r.hub.set_electrolyser_min_temp_sensor(&min_t);
   r.hub.set_lighting_today_sensor(&l_today);
   r.hub.set_lighting_remaining_sensor(&l_left);
   r.hub.set_filter_m9_entities(false);
@@ -2360,6 +2362,13 @@ static void test_hybrid_electrolyser_and_output_times() {
   r.hear(build_read_extra_params(3, 0x6B, 22));
   assert(today.state == 100.0f && total.state == 50.0f);
   assert(ta.state == 15.0f && tr.state == -2.0f && gas.state == 7.0f && life.state == 2.0f);
+  // Elec_TempSecurity (@126, signed °C): the electrolyser stops below it; -128 means no limit
+  r.m9.params[126] = 15;
+  r.hear(build_read_params(4, 112, 16));
+  assert(min_t.state == 15.0f);
+  r.m9.params[126] = 0x80;
+  r.hear(build_read_params(5, 112, 16));
+  assert(std::isnan(min_t.state));
 
   auto hear_light = [&r](uint8_t mode, bool on, uint16_t timer) {
     std::vector<uint8_t> b(26, 0);

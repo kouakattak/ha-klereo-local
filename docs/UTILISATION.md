@@ -51,6 +51,11 @@ L'écran fait défiler pH et Redox, températures, puis filtration, alertes et a
 
 Les interrupteurs **Écran** et **Voyant LED** permettent de les éteindre. La LED orange indique la charge de la batterie : elle ne se règle pas.
 
+## Électrolyseur
+
+- **Température Mini Électrolyseur** : sous cette température d'eau, l'électrolyseur s'arrête (réglage « Sécurité température » du coffret, 10 à 25 °C). En mode hybride, le chlore liquide prend alors le relais.
+- **Hybride Actif** : la pompe de chlore liquide injecte.
+
 ## Chlore choc
 
 > [!CAUTION]

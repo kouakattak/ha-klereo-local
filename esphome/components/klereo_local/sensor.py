@@ -370,6 +370,15 @@ SENSORS = {
             state_class=STATE_CLASS_MEASUREMENT,
         ),
     ),
+    "electrolyser_min_temp": (
+        "set_electrolyser_min_temp_sensor",
+        sensor.sensor_schema(
+            unit_of_measurement=UNIT_CELSIUS,
+            accuracy_decimals=0,
+            device_class=DEVICE_CLASS_TEMPERATURE,
+            icon="mdi:thermometer-low",
+        ),
+    ),
     "electrolyser_lifetime": (
         "set_electrolyser_lifetime_sensor",
         sensor.sensor_schema(

@@ -255,6 +255,12 @@ sensor:
       web_server:
         sorting_group_id: web_grp_diag
         sorting_weight: 72
+    electrolyser_min_temp:
+      name: "Température Mini Électrolyseur"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_pool
+        sorting_weight: 86
     electrolyser_lifetime:
       name: "Durée Fonctionnement Électrolyseur"
       device_id: klereo_m9

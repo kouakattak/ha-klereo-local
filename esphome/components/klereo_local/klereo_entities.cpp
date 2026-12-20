@@ -316,6 +316,11 @@ void KlereoLocalHub::publish_state_updates(uint8_t cmd) {
     }
 #endif
 #ifdef USE_SENSOR
+    // Elec_TempSecurity: below this water temperature the electrolyser stops (-128: no limit)
+    if (s_elec_min_temp_ && state_.has_param_range(126, 1)) {
+      const int8_t t = static_cast<int8_t>(state_.param_u8(126));
+      publish_number_if_changed(s_elec_min_temp_, t == -128 ? NAN : static_cast<float>(t));
+    }
     if (s_filtration_today_ && state_.has_param_range(188, 4))
       publish_number_if_changed(s_filtration_today_, state_.param_u32(188) / 3600.0f);
     if (s_filtration_total_ && state_.has_param_range(102, 4))
@@ -533,7 +538,7 @@ void KlereoLocalHub::on_link_lost() {
                   s_cell_voltage_,     s_cell_current_,   s_salt_grams_today_, s_cell_lifetime_, s_filtration_today_,
                   s_filtration_total_, s_heating_today_,  s_heating_total_, s_ph_today_ml_,   s_ph_total_l_,
                   s_trait_today_ml_,   s_trait_total_l_,  s_regul_duration_, s_rssi_,
-                  s_hybrid_today_ml_,  s_hybrid_total_l_, s_active_alerts_, s_clock_offset_, s_elec_gas_, s_elec_lifetime_,
+                  s_hybrid_today_ml_,  s_hybrid_total_l_, s_active_alerts_, s_clock_offset_, s_elec_gas_, s_elec_lifetime_, s_elec_min_temp_,
                   s_elec_temp_[0],     s_elec_temp_[1],   s_elec_temp_[2]}) {
     publish_number_if_changed(s, NAN);
   }

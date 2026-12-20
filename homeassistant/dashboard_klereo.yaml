@@ -277,6 +277,24 @@ views:
       - condition: state
         entity: sensor.klereo_kompact_m9_courant_cellule
         state_not: unavailable
+    - type: tile
+      entity: sensor.klereo_kompact_m9_temperature_mini_electrolyseur
+      name: Coupure sous
+      grid_options:
+        columns: 6
+      icon: mdi:thermometer-low
+      visibility:
+      - condition: state
+        entity: sensor.klereo_kompact_m9_temperature_mini_electrolyseur
+        state_not: unavailable
+    - type: markdown
+      text_only: true
+      content: '<ha-alert alert-type="info">Électrolyseur à l''arrêt : eau à {{ states(''sensor.klereo_kompact_m9_temperature_eau'')|float(0)|round(1)|string|replace(''.'','','') }} °C, sous le seuil de
+        {{ states(''sensor.klereo_kompact_m9_temperature_mini_electrolyseur'')|int(0) }} °C.</ha-alert>'
+      visibility:
+      - condition: numeric_state
+        entity: sensor.klereo_kompact_m9_temperature_eau
+        below: sensor.klereo_kompact_m9_temperature_mini_electrolyseur
     - type: heading
       heading: Injecté aujourd'hui
       heading_style: subtitle

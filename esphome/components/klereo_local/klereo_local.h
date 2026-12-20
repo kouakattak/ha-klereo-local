@@ -294,6 +294,7 @@ class KlereoLocalHub : public esphome::Component {
   void set_electrolyser_temp_r_sensor(esphome::sensor::Sensor *s) { s_elec_temp_[2] = s; }
   void set_electrolyser_gas_sensor(esphome::sensor::Sensor *s) { s_elec_gas_ = s; }
   void set_electrolyser_lifetime_sensor(esphome::sensor::Sensor *s) { s_elec_lifetime_ = s; }
+  void set_electrolyser_min_temp_sensor(esphome::sensor::Sensor *s) { s_elec_min_temp_ = s; }
   void set_lighting_today_sensor(esphome::sensor::Sensor *s) { s_out_today_[0] = s; }
   void set_lighting_remaining_sensor(esphome::sensor::Sensor *s) { s_out_remaining_[0] = s; }
   void set_aux1_today_sensor(esphome::sensor::Sensor *s) { s_out_today_[1] = s; }
@@ -633,6 +634,7 @@ class KlereoLocalHub : public esphome::Component {
   esphome::sensor::Sensor *s_clock_offset_ = nullptr;
   esphome::sensor::Sensor *s_elec_gas_ = nullptr;
   esphome::sensor::Sensor *s_elec_lifetime_ = nullptr;
+  esphome::sensor::Sensor *s_elec_min_temp_ = nullptr;
   esphome::sensor::Sensor *s_elec_temp_[3] = {};
   esphome::sensor::Sensor *s_out_today_[5] = {};      // Lighting, auxiliaries 1..4
   esphome::sensor::Sensor *s_out_remaining_[5] = {};
