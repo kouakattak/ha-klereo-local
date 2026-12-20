@@ -42,7 +42,7 @@ Ne publiez jamais vos identifiants. Ceux de ce dépôt (`AABBCC`, `112233`…) s
 | TCXO | `DIO3`, 1,8 V | `DIO3`, 1,8 V |
 | Clé USB virtuelle | Oui | Non |
 
-La WiFi LoRa 32 V4 a son propre firmware : [`klereo-local-bridge-heltec-v4.yaml`](../esphome/klereo-local-bridge-heltec-v4.yaml). Son amplificateur est déjà pris en compte : n'augmentez pas `tx_power_dbm`. Son écran affiche pH, Redox, températures, filtration et alertes, une page toutes les 5 s ; l'image n'est envoyée que lorsque la radio est au repos.
+La WiFi LoRa 32 V4 a son propre firmware : [`klereo-local-bridge-heltec-v4.yaml`](../esphome/klereo-local-bridge-heltec-v4.yaml). Son amplificateur est déjà pris en compte : n'augmentez pas `tx_power_dbm`. Son préamplificateur de réception est contourné : près d'un vrai coffret, il faisait passer le bruit de -103 à -77 dBm. Son écran affiche pH, Redox, températures, filtration et alertes, une page toutes les 5 s ; l'image n'est envoyée que lorsque la radio est au repos.
 
 ### Options matérielles
 
@@ -81,7 +81,8 @@ Exemple complet : [`klereo-local-bridge.example.yaml`](../esphome/klereo-local-b
 
 **Émission**
 - Préambule `AA` × 4 et sync word générés par la puce, puis `Manchester(hdr[1..11] + corps + 01)` et `F8`.
-- Le canal doit être calme depuis 50 ms. Seuil : bruit médian + 10 dB, entre -95 et -80 dBm.
+- Le canal doit être calme depuis 50 ms. Seuil : bruit médian + 10 dB, entre -95 et -60 dBm. Les pointes isolées sont ignorées (3 mesures de suite nécessaires).
+- L'état d'une sortie est relu 3 s après une commande.
 - 3 essais au plus, espacés de 300 ms. Une commande non émise après 15 s est abandonnée.
 - Une réponse n'est acceptée que si elle nous est adressée et porte le même compteur `cnt`.
 - Limite légale de 1 % (36 s d'émission par heure) comptée dans le hub. L'interrogation autonome est plafonnée à 27 s.

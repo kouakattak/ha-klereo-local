@@ -97,6 +97,19 @@ bool KlereoLocalHub::activate_next_job() {
   return true;
 }
 
+// A broadcast of the M9 that crossed our command may have put the previous state back: read the output again.
+void KlereoLocalHub::poll_output_recheck(uint32_t now) {
+  if (recheck_out_ms_ == 0 || static_cast<int32_t>(now - recheck_out_ms_) < 0 || !is_tx_idle()) return;
+  recheck_out_ms_ = 0;
+  TxJob job;
+  job.background = true;
+  job.body_no_ck = build_read_out(next_cnt(), recheck_out_);
+  job.expected_reply_cmd = RESP_OUT;
+  job.expected_rx_raw_len = 80;
+  job.created_ms = now;
+  background_queue_.push_back(std::move(job));
+}
+
 void KlereoLocalHub::step_cca(uint32_t now) {
   const uint32_t ttl = active_job_.background ? BACKGROUND_JOB_TTL_MS : USER_JOB_TTL_MS;
   if (now - active_job_.created_ms > ttl) {
@@ -104,11 +117,15 @@ void KlereoLocalHub::step_cca(uint32_t now) {
     return;
   }
   // A frame being received must be read first (TX and RX share the same buffer)
-  const float threshold = std::min(-80.0f, std::max(-95.0f, noise_floor_dbm() + 10.0f));
-  const bool busy = sync_pending_ || radio_iface_->get_rssi_inst() >= threshold;
+  const float threshold = std::min(-60.0f, std::max(-95.0f, noise_floor_dbm() + 10.0f));
+  const bool loud = radio_iface_->get_rssi_inst() >= threshold;
+  // Noise peaks are isolated, a frame lasts 20 ms or more: the channel is busy after 3 loud samples in a row
+  if (!loud) loud_samples_ = 0;
+  else if (loud_samples_ < 3 && now != last_cca_sample_ms_) loud_samples_++;
+  const bool busy = sync_pending_ || loud_samples_ >= 3;
   if (busy || now - last_cca_sample_ms_ > CCA_MAX_SAMPLE_GAP_MS) quiet_since_ms_ = now;
   last_cca_sample_ms_ = now;
-  if (!busy && now - quiet_since_ms_ >= CCA_QUIET_MS) begin_transmission(now);
+  if (!busy && !loud && now - quiet_since_ms_ >= CCA_QUIET_MS) begin_transmission(now);
 }
 
 void KlereoLocalHub::begin_transmission(uint32_t now) {
@@ -214,6 +231,10 @@ void KlereoLocalHub::finish_attempt(AttemptResult result) {
 #endif
       if (cmd == CMD_SET_CLOCK) next_clock_poll_ms_ = last_tx_end_ms_ + 2000u;  // Show the corrected offset
       if (is_tx_idle()) publish_command_status("OK : confirmé par le M9");
+      if (cmd == CMD_SET_OUT) {
+        recheck_out_ = body[4];
+        recheck_out_ms_ = last_tx_end_ms_ + 3000u;
+      }
       if (cmd == CMD_SET_PLAGES) {  // Read it back: the M9 has the last word
         const bool vf = body[4] == 0xFE;
         TxJob job;

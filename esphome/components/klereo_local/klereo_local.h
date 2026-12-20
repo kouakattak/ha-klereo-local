@@ -463,6 +463,7 @@ class KlereoLocalHub : public esphome::Component {
   void process_tx();
   bool activate_next_job();
   void step_cca(uint32_t now);
+  void poll_output_recheck(uint32_t now);
   void begin_transmission(uint32_t now);
   void step_tx_wait();
   void step_rx_wait();
@@ -566,6 +567,9 @@ class KlereoLocalHub : public esphome::Component {
   bool job_active_ = false;
   bool rx_saw_sync_ = false;
   uint32_t step_started_ms_ = 0;        // Start of the current CCA / TX / RX step
+  uint8_t loud_samples_ = 0;
+  uint8_t recheck_out_ = 0;
+  uint32_t recheck_out_ms_ = 0;  // 0 = nothing to read again
   uint32_t quiet_since_ms_ = 0;
   uint32_t last_cca_sample_ms_ = 0;
   uint32_t tx_airtime_ms_ = 0;

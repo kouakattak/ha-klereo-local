@@ -12,7 +12,7 @@ Pilotez votre piscine **Klereo Kompact M9** depuis **Home Assistant**, en local,
 👉 **[Installer](docs/INSTALLATION.md)** · **[Utiliser](docs/UTILISATION.md)** · [Page de flash](https://kouakattak.github.io/ha-klereo-local/)
 
 > [!WARNING]
-> **Version bêta.** Le protocole est vérifié sur un vrai coffret, comme la réception avec la carte WiFi LoRa 32 V4. L'émission et les autres cartes restent à tester.
+> **Version bêta.** Le protocole est vérifié sur un vrai coffret, comme la réception et les commandes avec la carte WiFi LoRa 32 V4. Les autres cartes restent à tester.
 > Projet indépendant, **non affilié à Klereo**, à utiliser à vos risques.
 > Le boîtier **Klereo Connect** doit rester branché.
 
@@ -56,9 +56,9 @@ Détails et branchements dans le [guide d'installation](docs/INSTALLATION.md).
 
 | Fonction | État |
 |---|---|
-| Lecture et commandes du M9 | ✅ Lecture, 🚧 commandes à tester depuis la carte |
+| Lecture et commandes du M9 | ✅ Lecture et commandes vérifiées depuis la carte V4 |
 | Cartes XIAO ESP32-S3 et ESP32 DevKit V1 | 🚧 Radio à tester ([#1](https://github.com/kouakattak/ha-klereo-local/issues/1), [#5](https://github.com/kouakattak/ha-klereo-local/issues/5), [#7](https://github.com/kouakattak/ha-klereo-local/issues/7)) |
-| Carte WiFi LoRa 32 V4 | ✅ Réception, 🚧 émission et USB à tester ([#7](https://github.com/kouakattak/ha-klereo-local/issues/7)) |
+| Carte WiFi LoRa 32 V4 | ✅ Réception et commandes, 🚧 USB à tester ([#7](https://github.com/kouakattak/ha-klereo-local/issues/7)) |
 | Tableau de bord Home Assistant | ✅ [Prêt à copier](homeassistant/README.md) ([#4](https://github.com/kouakattak/ha-klereo-local/issues/4), [#6](https://github.com/kouakattak/ha-klereo-local/issues/6)) |
 | Sauvegarde du M9 sur clé USB virtuelle | 🚧 À tester ([#3](https://github.com/kouakattak/ha-klereo-local/issues/3)) |
 | Mise à jour du firmware Klereo par USB | 🔒 Bloquée, jamais testée : seules les versions sont affichées |

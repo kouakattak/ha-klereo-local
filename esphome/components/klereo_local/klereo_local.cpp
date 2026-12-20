@@ -282,6 +282,7 @@ void KlereoLocalHub::loop() {
     if (mode_ == BridgeMode::STANDALONE) {
       process_standalone_poll();
     }
+    poll_output_recheck(now);
     process_tx();
     poll_pending_hardware_profile();
   }

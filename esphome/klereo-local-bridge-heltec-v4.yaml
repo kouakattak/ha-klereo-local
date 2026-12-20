@@ -7,7 +7,7 @@
 #
 # Amplificateur : GC1109 (cartes V4.2) ou KCT8103L (V4.3), tous deux pilotés ici sans avoir à choisir la révision.
 # Il ajoute 11 à 13 dB à l'émission : `tx_power_dbm: 1` donne 12 à 14 dBm à l'antenne. NE PAS AUGMENTER.
-# En réception, son préamplificateur gonfle le RSSI et le bruit affichés : ne pas les comparer à une autre carte.
+# Le préamplificateur de réception est contourné (V4.3) : il ajoute surtout du bruit. Sur une V4.2, il reste actif.
 
 substitutions:
   firmware_version: "0.1.0-dev"
@@ -80,6 +80,13 @@ switch:
     internal: true
     restore_mode: ALWAYS_ON
 
+  # KCT8103L: high = preamplifier bypassed in reception, amplifier on in transmission. Measured near a real M9: the
+  # preamplifier raises the noise from -103 to -77 dBm, which costs frames and makes the channel look always busy.
+  - platform: gpio
+    id: fem_lna_bypass
+    pin: GPIO5
+    internal: true
+    restore_mode: ALWAYS_ON
   - platform: gpio
     id: oled_power  # Vext, active low
     pin:
@@ -206,9 +213,6 @@ klereo_local:
   txen_pin:  # GC1109: high = amplifier on while transmitting
     number: GPIO46
     ignore_strapping_warning: true
-  rxen_pin:  # KCT8103L: low = receive preamplifier, high while transmitting
-    number: GPIO5
-    inverted: true
   tcxo_voltage: 1.8V
   tx_power_dbm: 1
   mode: coexistence

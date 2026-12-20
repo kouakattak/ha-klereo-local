@@ -421,7 +421,10 @@ class MockSx1262Radio : public IKlinkRadio {
   }
 
   int8_t get_packet_rssi() override { return last_rssi; }
-  int8_t get_rssi_inst() override { return channel_busy ? -50 : noise_rssi; }
+  int8_t get_rssi_inst() override {
+    if (noise_peak_every > 0 && ++rssi_reads_ % noise_peak_every == 0) return -62;
+    return channel_busy ? -50 : noise_rssi;
+  }
   bool is_healthy() const override { return healthy; }
 
   bool start_tx(const uint8_t *tx_raw, uint8_t tx_len) override {
@@ -475,6 +478,8 @@ class MockSx1262Radio : public IKlinkRadio {
   bool healthy = true;
   bool corrupt_reply_cnt = false;
   int8_t noise_rssi = -110;
+  int noise_peak_every = 0;  // Isolated noise peaks
+  int rssi_reads_ = 0;
   uint32_t tx_airtime_total_ms = 0;
   int8_t last_rssi = -63;
   int tx_count = 0;
@@ -1452,6 +1457,48 @@ static void test_shock_treatment() {
   std::printf("[PASS] test_shock_treatment\n");
 }
 
+// WiFi LoRa 32 V4 near a real M9: noise at -77 dBm with isolated peaks, frames at -60 dBm and above.
+static void test_output_is_read_again_after_a_command() {
+  Rig r(AccessLevel::CLIENT);
+  KlereoOutputSwitch sw(&r.hub, 0);
+  r.hub.set_lighting_switch(&sw);
+  r.hub.setup();
+  r.hear(build_read_out(1, 0));
+  sw.turn_on();
+  run_for(r.hub, 500);
+  assert(sw.state);
+  const auto ack_on = r.m9.make_set_out_ack(9);
+  sw.turn_off();
+  run_for(r.hub, 500);
+  assert(!sw.state);
+  // Late broadcast with the previous state
+  r.radio.inject_rx_raw(encode_tx_after_sync(MOCK_M9_ADDR, MOCK_CONNECT_ADDR, ack_on.data(), ack_on.size(), 0), -60);
+  r.hub.loop();
+  assert(sw.state);
+  run_for(r.hub, 4000);
+  assert(!sw.state);
+  std::printf("[PASS] test_output_is_read_again_after_a_command\n");
+}
+
+static void test_noisy_channel_still_transmits() {
+  Rig r(AccessLevel::CLIENT);
+  r.radio.noise_rssi = -77;
+  r.radio.noise_peak_every = 7;
+  r.hub.setup();
+  run_for(r.hub, 20000);
+  assert(r.hub.send_set_out(0, 0, 1));
+  run_for(r.hub, 1500);
+  assert(r.m9.out_mode[0] == 0x10);
+  r.radio.channel_busy = true;  // A real frame still blocks
+  assert(r.hub.send_set_out(0, 0, 0));
+  run_for(r.hub, 1500);
+  assert(r.m9.out_mode[0] == 0x10);
+  r.radio.channel_busy = false;
+  run_for(r.hub, 1500);
+  assert(r.m9.out_mode[0] == 0x00);
+  std::printf("[PASS] test_noisy_channel_still_transmits\n");
+}
+
 static void test_timer_mode_switch() {
   Rig r(AccessLevel::CLIENT);
   KlereoOutputSwitch sw(&r.hub, 0);
@@ -1732,7 +1779,9 @@ static void test_max_filter_time_in_quarter_hours() {
 static void test_tx_queue_order_and_expiry() {
   Rig r(AccessLevel::CLIENT);
   r.hub.setup();
-  auto commands = [&r] { return r.radio.tx_count - r.m9.module_queries; };  // Without the automatic version reads
+  auto commands = [&r] {  // Without the automatic reads (module versions, output after a command)
+    return std::count_if(r.m9.rx_requests.begin(), r.m9.rx_requests.end(), [](const Frame &f) { return f.cmd == CMD_SET_OUT; });
+  };
   assert(r.hub.send_set_out(5, 0, 1));
   assert(r.hub.send_set_out(6, 0, 1));
   assert(r.hub.send_set_out(7, 0, 1));
@@ -2393,6 +2442,8 @@ int main() {
   test_installed_versions_from_session_frame();
   test_update_entities_hidden_until_version_known();
   test_write_cache_is_coherent();
+  test_noisy_channel_still_transmits();
+  test_output_is_read_again_after_a_command();
   test_timer_mode_switch();
   test_shock_treatment();
   test_backwash_starts_pump();
