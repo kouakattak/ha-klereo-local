@@ -38,6 +38,12 @@ Les interdictions et l'écrémage sont prévus pour le mode régulé.
 - **Mode « Minuterie »** : allume tout de suite, puis éteint après la durée réglée (2 à 240 minutes). Ensuite, l'interrupteur relance la minuterie à chaque allumage, jusqu'à ce que vous changiez de mode.
 - **Mode « Synchro »** : suit la filtration.
 
+## Écran et voyant (WiFi LoRa 32 V4)
+
+L'écran fait défiler pH et Redox, températures, puis filtration, alertes et adresse IP. La LED blanche est allumée quand le coffret est reçu, éteinte sinon.
+
+Les interrupteurs **Écran** et **Voyant LED** permettent de les éteindre. La LED orange indique la charge de la batterie : elle ne se règle pas.
+
 ## Chlore choc
 
 > [!CAUTION]

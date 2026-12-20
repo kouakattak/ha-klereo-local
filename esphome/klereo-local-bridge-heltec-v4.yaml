@@ -3,6 +3,7 @@
 # - Démarre en mode `discovery_mode: true` (0 TX) + Improv Wi-Fi
 # - Même table de partitions que le XIAO (clé USB virtuelle de 4,375 Mio) : les 8 Mo suivants restent libres
 # - Écran OLED : mesures de la piscine, une page toutes les 5 s (interrupteur « Écran »). GPS non utilisé
+# - LED blanche : allumée quand le coffret est reçu (interrupteur « Voyant LED »)
 #
 # Amplificateur : GC1109 (cartes V4.2) ou KCT8103L (V4.3), tous deux pilotés ici sans avoir à choisir la révision.
 # Il ajoute 11 à 13 dB à l'émission : `tx_power_dbm: 1` donne 12 à 14 dBm à l'antenne. NE PAS AUGMENTER.
@@ -101,6 +102,22 @@ switch:
       sorting_group_id: web_grp_bridge
       sorting_weight: 70
 
+  - platform: template
+    id: led_on
+    name: "Voyant LED"
+    icon: mdi:led-on
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    web_server:
+      sorting_group_id: web_grp_bridge
+      sorting_weight: 75
+
+output:
+  - platform: gpio  # White LED. The orange one belongs to the battery charger
+    id: led
+    pin: GPIO35
+
 i2c:
   sda: GPIO17
   scl: GPIO18
@@ -171,6 +188,9 @@ interval:
           if (last != 0 && millis() - last < 5000) return;
           last = millis();
           id(oled).update();
+  - interval: 500ms  # LED on = M9 received
+    then:
+      - lambda: "id(led).set_state(id(led_on).state && id(bridge_link).state);"
 
 external_components:
   - source:
