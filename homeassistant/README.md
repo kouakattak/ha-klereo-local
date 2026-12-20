@@ -1,10 +1,19 @@
 # Tableau de bord Home Assistant
 
-1. Ouvrez [dashboard_klereo.yaml](dashboard_klereo.yaml) et remplacez partout `XXXXXX` par les 6 derniers caractères du nom de votre passerelle (visibles dans ses entités, ex. `a1b2c3`).
-2. Dans Home Assistant : *Paramètres → Tableaux de bord → Ajouter un tableau de bord*.
-3. Ouvrez-le, puis **⋮ → Modifier → ⋮ → Éditeur de configuration brut**. Collez le texte et enregistrez.
+Trois onglets :
 
-Les cartes s'adaptent à votre **Niveau d'Accès RBAC**. Home Assistant 2024.6 ou plus récent est nécessaire.
+- **Piscine** : mesures, alertes, filtration, éclairage, traitement. Ce qu'on regarde tous les jours.
+- **Plannings** : les grilles horaires (carte ci-dessous).
+- **Réglages** : consignes pH et Redox, mode bassin, auxiliaires, état de la passerelle.
+
+Installation :
+
+1. Installez la [carte Planning Klereo](#carte-planning-klereo) (étape 1), sinon l'onglet Plannings reste vide.
+2. Ouvrez [dashboard_klereo.yaml](dashboard_klereo.yaml) et remplacez partout `XXXXXX` par les 6 derniers caractères du nom de votre passerelle (visibles dans ses entités, ex. `a1b2c3`).
+3. Dans Home Assistant : *Paramètres → Tableaux de bord → Ajouter un tableau de bord*.
+4. Ouvrez-le, puis **⋮ → Modifier → ⋮ → Éditeur de configuration brut**. Collez le texte et enregistrez.
+
+Une carte n'apparaît que si son entité existe : rien ne s'affiche pour le matériel absent, ni pour les commandes au-dessus de votre **Niveau d'Accès RBAC**. Home Assistant 2025.3 ou plus récent est nécessaire.
 
 ## Carte Planning Klereo
 
