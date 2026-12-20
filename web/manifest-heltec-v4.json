@@ -1,6 +1,6 @@
 {
   "name": "Klereo Local Bridge (LoRa 32 V4)",
-  "version": "0.2.0-beta.1",
+  "version": "0.2.0-beta.2",
   "home_assistant_domain": "esphome",
   "new_install_prompt_erase": true,
   "new_install_improv_wait_time": 10,
@@ -15,7 +15,7 @@
       ],
       "ota": {
         "path": "firmware/klereo-local-bridge-heltec-v4.ota.bin",
-        "md5": "69a5071b34a1557abd5937245058f6ad",
+        "md5": "8e7b3064b9a836545c70678900f7ce2b",
         "release_url": "https://github.com/kouakattak/ha-klereo-local/releases"
       }
     }
