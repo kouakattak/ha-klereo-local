@@ -128,7 +128,7 @@ void KlereoLocalHub::begin_transmission(uint32_t now) {
   }
   // Scale the RX window with the expected reply airtime (0.512 ms per raw byte; 168 B 0xAE = ~89 ms)
   rx_timeout_ms_ = std::max<uint32_t>(90u, 35u + (static_cast<uint32_t>(active_job_.expected_rx_raw_len) * 60u) / 100u);
-  sync_pending_ = false;
+  set_sync_pending(false);
   if (!radio_iface_->start_tx(raw.data(), static_cast<uint8_t>(raw.size()))) {
     finish_attempt(AttemptResult::NO_REPLY);
     return;
@@ -195,7 +195,7 @@ void KlereoLocalHub::step_rx_wait() {
 
 void KlereoLocalHub::finish_attempt(AttemptResult result) {
   last_tx_end_ms_ = esphome::millis();
-  sync_pending_ = false;
+  set_sync_pending(false);
   radio_iface_->start_rx(240, 0);  // Resume passive reception immediately
 
   const uint8_t cmd = active_job_.body_no_ck[3];

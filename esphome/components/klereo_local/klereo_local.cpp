@@ -297,7 +297,7 @@ void KlereoLocalHub::poll_radio_health(uint32_t now) {
   last_radio_retry_ms_ = now;
   ESP_LOGE(TAG, "SX1262 no longer responding: resetting it");
   cancel_all_jobs("radio SX1262 réinitialisée");
-  sync_pending_ = false;
+  set_sync_pending(false);
   if (radio_iface_->begin()) {
     radio_iface_->start_rx(240, 0);
     last_radio_retry_ms_ = 0;
@@ -339,14 +339,44 @@ void KlereoLocalHub::process_rx() {
       return;
     }
     if ((irq & Sx1262Fsk::IRQ_SYNC_WORD_VALID) && !sync_pending_) {
-      sync_pending_ = true;
-      sync_detected_ms_ = now;
+      set_sync_pending(true);
+      sync_detected_ms_ = last_peek_ms_ = now;
       radio_iface_->clear_irq_status(Sx1262Fsk::IRQ_SYNC_WORD_VALID);
     }
   }
 
   // 240 raw bytes last 123 ms at 15625 sym/s: if RxDone has not fired after 135 ms, read what arrived and re-arm RX.
   if (sync_pending_ && (now - sync_detected_ms_ >= 135u)) read_passive_frames();
+  else if (sync_pending_) peek_passive_frames(now);
+}
+
+void KlereoLocalHub::set_sync_pending(bool pending) {
+  sync_pending_ = pending;
+#ifdef USE_ESP32
+  rx_high_freq_.set(pending);
+#endif
+}
+
+// For each probe, the Connect asks for the configuration then the value 70 ms later: the second reply ends ~133 ms after
+// the first sync word, beyond the longest window of the SX1262. So re-arm RX as soon as one reply is complete.
+void KlereoLocalHub::peek_passive_frames(uint32_t now) {
+  if (now - last_peek_ms_ < 4u) return;
+  last_peek_ms_ = now;
+  // The chip buffer still holds older frames: only look at what has been received since the sync word (1.95 B/ms)
+  const uint32_t received = (now - sync_detected_ms_ - 1u) * 125u / 64u;
+  if (received < 44) return;  // Shortest reply
+  uint8_t raw[240] = {};
+  const uint8_t len = static_cast<uint8_t>(std::min<uint32_t>(received, sizeof(raw)));
+  if (!radio_iface_->read_rx_buffer(raw, len, 0)) return;  // Readable while receiving
+  const auto frames = scan_raw_rx_buffer(raw, len);
+  if (std::none_of(frames.begin(), frames.end(), [](const Frame &f) { return f.valid && f.is_response(); })) return;
+
+  const int8_t rssi = radio_iface_->get_packet_rssi();
+  radio_iface_->set_fs();
+  radio_iface_->clear_irq_status(0xFFFF);
+  set_sync_pending(false);
+  radio_iface_->start_rx(240, 0);
+  for (const auto &f : frames) handle_decoded_frame(f, rssi);
 }
 
 void KlereoLocalHub::read_passive_frames() {
@@ -355,7 +385,7 @@ void KlereoLocalHub::read_passive_frames() {
   radio_iface_->set_fs();
   radio_iface_->read_rx_buffer(raw, sizeof(raw), 0);
   radio_iface_->clear_irq_status(0xFFFF);
-  sync_pending_ = false;
+  set_sync_pending(false);
   radio_iface_->start_rx(240, 0);
 
   for (const auto &f : scan_raw_rx_buffer(raw, sizeof(raw))) {

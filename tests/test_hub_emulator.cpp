@@ -346,8 +346,35 @@ class MockSx1262Radio : public IKlinkRadio {
     if (!fail_begin) healthy = true;
     return !fail_begin;
   }
+  // Real timing of passive reception: frames on air, 15625 sym/s, window of 240 bytes starting on a sync word.
+  // The byte stream starts when the first frame is added; each frame is at its sync word offset.
+  void air_frame(uint32_t sync_end_ms, const std::vector<uint8_t> &raw) {
+    if (air_.empty()) air_start_ms_ = esphome::millis();
+    const size_t pos = sync_end_ms * 125u / 64u;
+    if (air_.size() < pos + raw.size() + 400) air_.resize(pos + raw.size() + 400, 0xA5);
+    for (size_t i = 0; i < 4; ++i) {
+      if (pos >= 8) air_[pos - 8 + i] = 0x55;
+      if (pos >= 4) air_[pos - 4 + i] = KLINK_SYNC_WORD[i];
+    }
+    std::copy(raw.begin(), raw.end(), air_.begin() + static_cast<long>(pos));
+    air_syncs_.push_back(pos);
+  }
+  size_t air_pos() const { return (esphome::millis() - air_start_ms_) * 125u / 64u; }
+  // Bytes captured in the current window, -1 before the sync word
+  int air_captured() const {
+    if (air_.empty() || active_rx_ || !in_rx) return -1;
+    for (size_t s : air_syncs_) {
+      if (s < air_armed_ + 5) continue;  // Part of the preamble and the sync word must still be ahead
+      if (air_pos() < s) return -1;
+      air_window_ = s;
+      return static_cast<int>(std::min<size_t>(air_pos() - s, 240));
+    }
+    return -1;
+  }
+
   bool start_rx(uint8_t expected_len, uint32_t timeout_ms) override {
     in_rx = true;
+    if (!air_.empty()) air_armed_ = air_pos();
     tx_done_ = false;
     active_rx_ = timeout_ms != 0;  // Passive reception is continuous (timeout 0)
     if (active_rx_) {
@@ -364,12 +391,19 @@ class MockSx1262Radio : public IKlinkRadio {
   uint16_t get_irq_status() override {
     if (tx_done_) return Sx1262Fsk::IRQ_TX_DONE;
     if (active_rx_) return reply_.empty() ? 0 : Sx1262Fsk::IRQ_RX_DONE;
+    if (air_captured() >= 0) return air_captured() == 240 ? Sx1262Fsk::IRQ_RX_DONE : Sx1262Fsk::IRQ_SYNC_WORD_VALID;
     return rx_queue_.empty() ? 0 : Sx1262Fsk::IRQ_RX_DONE;
   }
   void clear_irq_status(uint16_t) override {}
-  bool dio1_high() const override { return tx_done_ || (active_rx_ ? !reply_.empty() : !rx_queue_.empty()); }
+  bool dio1_high() const override { return tx_done_ || air_captured() >= 0 || (active_rx_ ? !reply_.empty() : !rx_queue_.empty()); }
 
   bool read_rx_buffer(uint8_t *out, uint8_t len, uint8_t offset = 0) override {
+    if (air_captured() >= 0 || (!air_.empty() && !active_rx_)) {
+      const int n = air_captured();
+      for (int i = 0; i < n; ++i) chip_buf_[i] = air_[air_window_ + static_cast<size_t>(i)];
+      std::memcpy(out, chip_buf_ + offset, len);  // Beyond n: what an older frame left there
+      return true;
+    }
     std::vector<uint8_t> pkt;
     if (active_rx_) {
       pkt = reply_;
@@ -453,6 +487,12 @@ class MockSx1262Radio : public IKlinkRadio {
   std::vector<uint8_t> reply_;
   bool tx_done_ = false;
   bool active_rx_ = false;
+  std::vector<uint8_t> air_;
+  std::vector<size_t> air_syncs_;
+  uint32_t air_start_ms_ = 0;
+  size_t air_armed_ = 0;
+  mutable size_t air_window_ = 0;
+  uint8_t chip_buf_[256] = {};
 };
 
 // Run the hub like ESPHome does: one loop() every few milliseconds.
@@ -1802,6 +1842,35 @@ static void test_passive_frame_not_lost_and_radio_recovery() {
 // ============================================================================
 // Regression tests: measurements, discovery, USB
 // ============================================================================
+// Real burst of the Connect, sync words at 0 / 22 / 70 / 92 ms: configuration then value of each probe, every 1.15 s.
+static void test_probe_burst_is_not_truncated() {
+  for (uint32_t loop_ms : {1u, 5u, 11u, 16u}) {
+    Rig r(AccessLevel::READONLY);
+    sensor::Sensor s_ph, s_redox;
+    r.hub.set_ph_sensor(&s_ph);
+    r.hub.set_redox_sensor(&s_redox);
+    r.hub.setup();
+    auto q_raw = [](const std::vector<uint8_t> &q) {
+      return encode_tx_after_sync(MOCK_CONNECT_ADDR, MOCK_M9_ADDR, q.data(), q.size(), 0x0043);
+    };
+    uint32_t t = 100;
+    for (uint8_t idx : {17, 18}) {
+      const std::vector<uint8_t> cfg = {KLINK_KIND_REQ, idx, 1, 0x06, idx}, val = build_read_probe_val(static_cast<uint8_t>(idx + 1), idx);
+      std::vector<uint8_t> cfg_reply(21, 0);
+      cfg_reply[0] = KLINK_KIND_RESP; cfg_reply[1] = idx; cfg_reply[2] = 17; cfg_reply[3] = RESP_PROBE_CFG; cfg_reply[4] = idx;
+      r.radio.air_frame(t, q_raw(cfg));
+      r.radio.air_frame(t + 23, encode_tx_after_sync(MOCK_M9_ADDR, MOCK_CONNECT_ADDR, cfg_reply.data(), cfg_reply.size(), 0));
+      r.radio.air_frame(t + 70, q_raw(val));
+      r.radio.air_frame(t + 93, query_m9(r.m9, val));
+      t += 1150;
+    }
+    run_for(r.hub, t + 300, loop_ms);
+    assert(std::fabs(s_ph.state - 7.25f) < 0.01f);
+    assert(s_redox.state == 710.0f);
+  }
+  std::printf("[PASS] test_probe_burst_is_not_truncated\n");
+}
+
 static void test_stale_measurements_become_unknown() {
   Rig r(AccessLevel::CLIENT);
   sensor::Sensor s_ph, s_redox;
@@ -2331,6 +2400,7 @@ int main() {
   test_tx_queue_order_and_expiry();
   test_duty_cycle_limit();
   test_passive_frame_not_lost_and_radio_recovery();
+  test_probe_burst_is_not_truncated();
   test_stale_measurements_become_unknown();
   test_dead_radio_does_not_freeze_measurements();
   test_daily_counters_and_pump_layout();

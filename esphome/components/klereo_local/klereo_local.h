@@ -453,6 +453,8 @@ class KlereoLocalHub : public esphome::Component {
   bool require_level(AccessLevel req);
   void process_rx();
   void read_passive_frames();
+  void peek_passive_frames(uint32_t now);
+  void set_sync_pending(bool pending);
 
   // Non-blocking transmitter: CCA -> TX -> RX, one step per loop(). Only the TX -> RX turnaround is awaited.
   void process_tx();
@@ -544,6 +546,7 @@ class KlereoLocalHub : public esphome::Component {
   bool radio_ok_ = false;
   bool sync_pending_ = false;
   uint32_t sync_detected_ms_ = 0;
+  uint32_t last_peek_ms_ = 0;
   uint32_t last_m9_rx_ms_ = 0;
   uint32_t last_rssi_publish_ms_ = 0;
   uint32_t last_tx_end_ms_ = 0;
@@ -566,6 +569,7 @@ class KlereoLocalHub : public esphome::Component {
   DutyCycleLimiter duty_;
 #ifdef USE_ESP32
   esphome::HighFrequencyLoopRequester high_freq_;
+  esphome::HighFrequencyLoopRequester rx_high_freq_;  // While a frame is being received
 #endif
 
   int8_t noise_samples_[32] = {};
