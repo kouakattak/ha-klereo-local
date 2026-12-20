@@ -17,7 +17,7 @@ flowchart LR
 | Boîtier Connect | Branché | Débranché ou absent |
 | Lecture | Écoute des échanges M9 ↔ Connect (cycle d'environ 110 s) | La passerelle interroge le M9 (cycle de 2 à 3 min) |
 | Commandes | Émises avec l'ID radio du Connect | Idem, ou ID à appairer |
-| État | Seul mode disponible. Protocole vérifié en SDR, SX1262 à valider | **Verrouillé** (YAML, NVS et HA), jamais testé |
+| État | Seul mode disponible. Vérifié sur un vrai coffret avec la WiFi LoRa 32 V4 | **Verrouillé** (YAML, NVS et HA), jamais testé |
 
 Inconnues du mode autonome : le M9 filtre-t-il l'adresse source ? Supporte-t-il l'absence du message périodique `0x56` ? Comment appairer un nouveau module ? Voir le [protocole, partie 6](REVERSE_ENGINEERING.md#6-commandes--éléments-restant-à-capturer--valider-optionnel).
 
