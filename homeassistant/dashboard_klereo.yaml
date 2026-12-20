@@ -250,12 +250,32 @@ views:
         state_not: unavailable
     - type: tile
       entity: binary_sensor.klereo_kompact_m9_hybride_actif
-      name: Électrolyseur
+      name: Injection chlore
+      grid_options:
+        columns: 6
+      icon: mdi:water-plus
+      visibility:
+      - condition: state
+        entity: binary_sensor.klereo_kompact_m9_hybride_actif
+        state_not: unavailable
+    - type: tile
+      entity: binary_sensor.klereo_kompact_m9_desinfectant_actif
+      name: Désinfectant
       grid_options:
         columns: 6
       visibility:
       - condition: state
-        entity: binary_sensor.klereo_kompact_m9_hybride_actif
+        entity: binary_sensor.klereo_kompact_m9_desinfectant_actif
+        state_not: unavailable
+    - type: tile
+      entity: sensor.klereo_kompact_m9_courant_cellule
+      name: Électrolyseur
+      grid_options:
+        columns: 6
+      icon: mdi:flash
+      visibility:
+      - condition: state
+        entity: sensor.klereo_kompact_m9_courant_cellule
         state_not: unavailable
     - type: heading
       heading: Injecté aujourd'hui
@@ -271,9 +291,10 @@ views:
         state_not: unavailable
     - type: tile
       entity: sensor.klereo_kompact_m9_conso_hybride_jour
-      name: Désinfectant
+      name: Chlore
       grid_options:
         columns: 6
+      icon: mdi:water-plus
       visibility:
       - condition: state
         entity: sensor.klereo_kompact_m9_conso_hybride_jour
@@ -293,7 +314,7 @@ views:
         state_not: unavailable
     - type: tile
       entity: sensor.klereo_kompact_m9_niveau_bidon_desinfectant
-      name: Désinfectant
+      name: Chlore
       grid_options:
         columns: 6
       icon: mdi:bottle-tonic-plus
