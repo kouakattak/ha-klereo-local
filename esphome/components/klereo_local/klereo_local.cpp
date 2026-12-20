@@ -924,10 +924,10 @@ void KlereoLocalHub::apply_hardware_entity_filtering() {
   hide_unless(sw_aux_[3], has_out(9) && can(AccessLevel::CLIENT));
   hide_unless(sw_usb_key_, usb_key_.is_supported() && can(AccessLevel::CLIENT));
 #endif
-#ifdef USE_TEXT
+  // Schedules (read only, changed with the planning card): only those of the outputs the M9 has
+#ifdef USE_TEXT_SENSOR
   for (size_t i = 0; i < kScheduleCount; ++i)
-    hide_unless(txt_schedule_[i], has_out(kScheduleOutIdx[i]) && can(AccessLevel::CLIENT));
-  hide_unless(txt_schedule_[kSkimmingSchedule], has_vf);  // Skimming = running the pump at a higher speed
+    hide_unless(ts_schedule_[i], has_out(kScheduleOutIdx[i]) && (i != kSkimmingSchedule || has_vf));  // Skimming = higher speed
 #endif
 #ifdef USE_SELECT
   hide_unless(sel_pool_mode_, has_m9 && can(AccessLevel::CLIENT));

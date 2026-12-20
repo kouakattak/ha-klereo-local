@@ -1076,6 +1076,7 @@ static void test_m9_hardware_auto_filtering() {
   KlereoNumber num2_ph_sp(&hub2, KlereoNumberKind::PH_SETPOINT);
   KlereoNumber num2_vf1(&hub2, KlereoNumberKind::VF1_PERCENT);
   KlereoSyncClockButton btn2_sync(&hub2);
+  text_sensor::TextSensor ts2_aux3_plan;
   event::Event ev2_alert;
   text_sensor::TextSensor ts2_alert;
 
@@ -1097,6 +1098,7 @@ static void test_m9_hardware_auto_filtering() {
   hub2.set_ph_setpoint_number(&num2_ph_sp);
   hub2.set_vf1_percent_number(&num2_vf1);
   hub2.set_sync_clock_button(&btn2_sync);
+  hub2.set_schedule_text_sensor(4, &ts2_aux3_plan);
   hub2.set_last_alert_text_sensor(&ts2_alert);
   hub2.set_alert_event(&ev2_alert);
   hub2.setup();
@@ -1119,6 +1121,7 @@ static void test_m9_hardware_auto_filtering() {
   // Present hardware, but ABOVE CLIENT(10) RBAC -> hidden via set_internal(true)!
   assert(num2_ph_sp.is_internal());  // requires ADVANCED (16)
   assert(num2_vf1.is_internal());    // requires EXPERT (20)
+  assert(ts2_aux3_plan.is_internal());  // Schedule of an absent output
 
   // 4) Test native ESPHome `event` entity on 0x9A alerts (typed + deduplicated)
   auto inject_alert = [&](uint8_t code, uint32_t ts) {
@@ -1558,12 +1561,15 @@ static void test_schedules() {
   assert(hex.size() == 72 && KlereoLocalHub::parse_schedule_spec(0xFE, hex, pl) && pl == comb);
 
   Rig r(AccessLevel::CLIENT);
-  KlereoScheduleText light(&r.hub, 0), filt(&r.hub, 1), aux4(&r.hub, 5);
-  text_sensor::TextSensor regul;
-  r.hub.set_schedule_text(0, &light);
-  r.hub.set_schedule_text(1, &filt);
-  r.hub.set_schedule_text(5, &aux4);
+  text_sensor::TextSensor light, filt, aux4, regul, no_filt, no_heat, skim;
+  r.hub.set_schedule_text_sensor(0, &light);
+  r.hub.set_schedule_text_sensor(1, &filt);
+  r.hub.set_schedule_text_sensor(5, &aux4);
+  r.hub.set_schedule_text_sensor(6, &no_filt);
+  r.hub.set_schedule_text_sensor(7, &no_heat);
+  r.hub.set_schedule_text_sensor(8, &skim);
   r.hub.set_regulated_schedule_text_sensor(&regul);
+  r.hub.set_filter_m9_entities(false);
   r.hub.setup();
   auto plan = [&r](uint8_t idx, std::vector<uint8_t> slots) {
     std::vector<uint8_t> b = {KLINK_KIND_RESP, 1, static_cast<uint8_t>(slots.size() + 1), RESP_PLAN, idx};
@@ -1571,7 +1577,7 @@ static void test_schedules() {
     r.radio.inject_rx_raw(encode_tx_after_sync(MOCK_M9_ADDR, MOCK_CONNECT_ADDR, b.data(), b.size(), 0x0000), -60);
     r.hub.loop();
   };
-  filt.make_call_value("10:00-18:15:1");
+  assert(!r.hub.send_output_schedule(1, "10:00-18:15:1"));
   assert(r.status_has("configuration de la pompe"));  // Which of the two schedules is in use is not known yet
 
   // Pump of a real installation: Klereo bus, contactor, 4 speeds, regulation at speed 1
@@ -1590,40 +1596,48 @@ static void test_schedules() {
       if (it->cmd == CMD_SET_PLAGES) return static_cast<int>(it->body[4]);
     return -1;
   };
-  filt.make_call_value("10:00-12:00:1,12:00-13:00:2");
+  assert(r.hub.send_output_schedule(1, "10:00-12:00:1,12:00-13:00:2"));
   run_for(r.hub, 1000);
   assert(last_plan_write() == 0xFE && filt.state == "10:00-12:00:1,12:00-13:00:2");
   run_for(r.hub, 1000);
   assert(std::any_of(r.m9.rx_requests.begin(), r.m9.rx_requests.end(),
                      [](const Frame &q) { return q.cmd == CMD_READ_PLAN && q.body[4] == 1; }));  // Read back
-  light.make_call_value("20:00-23:00");
+  assert(r.hub.send_output_schedule(0, "20:00-23:00"));
   run_for(r.hub, 2000);
   assert(last_plan_write() == 0 && light.state == "20:00-23:00");
-  light.make_call_value("n'importe quoi");
+  assert(!r.hub.send_output_schedule(0, "n'importe quoi"));
   assert(light.state == "20:00-23:00" && r.status_has("Refus"));
-  aux4.make_call_value("08:00-09:00");
+  assert(!r.hub.send_output_schedule(9, "08:00-09:00"));
+  assert(r.hub.send_output_schedule(5, "08:00-09:00"));
   run_for(r.hub, 2000);
   assert(last_plan_write() == 8 && aux4.state == "08:00-09:00");  // Aux 4 = output 9 but schedule 8
-  KlereoScheduleText no_filt(&r.hub, 6), no_heat(&r.hub, 7), skim(&r.hub, kSkimmingSchedule);
-  r.hub.set_schedule_text(6, &no_filt);
-  r.hub.set_schedule_text(7, &no_heat);
-  r.hub.set_schedule_text(8, &skim);
   plan(18, {0, 0, 0, 0, 0, 0, 0x03, 0, 0, 0, 0, 0});
-  assert(skim.state == "12:00-12:30" && !no_filt.has_state());
-  no_filt.make_call_value("14:00-15:00");
+  plan(17, std::vector<uint8_t>(12, 0));
+  plan(16, std::vector<uint8_t>(12, 0));
+  assert(skim.state == "12:00-12:30" && no_filt.state == "Aucune");
+  assert(r.hub.send_output_schedule(6, "14:00-15:00"));
   run_for(r.hub, 2000);
-  assert(last_plan_write() == 17 && no_filt.state == "14:00-15:00" && no_heat.state.empty());
-  no_heat.make_call_value("22:00-06:00");
+  assert(last_plan_write() == 17 && no_filt.state == "14:00-15:00" && no_heat.state == "Aucune");
+  assert(r.hub.send_output_schedule(7, "22:00-06:00"));
   run_for(r.hub, 2000);
   assert(last_plan_write() == 16 && no_heat.state == "00:00-06:00,22:00-24:00");
-  skim.make_call_value("Aucune");
+  assert(r.hub.send_output_schedule(8, "Aucune"));
   run_for(r.hub, 2000);
   assert(last_plan_write() == 18 && skim.state == "Aucune" && no_filt.state == "14:00-15:00");
   assert(!r.hub.send_set_plages_spec(4, "08:00-09:00") && r.status_has("Piscinier"));  // Flocculant
   r.m9.extra[1] = 0x0B;  // 2 speeds + contactor
   r.hear(build_read_extra_params(2, 0, 16));
-  filt.make_call_value("10:00-12:00:3");
+  assert(!r.hub.send_output_schedule(1, "10:00-12:00:3"));
   assert(r.status_has("vitesse absente"));
+
+  // Readonly: the schedules stay visible, writing them is refused
+  Rig ro(AccessLevel::READONLY);
+  text_sensor::TextSensor ro_light;
+  ro.hub.set_schedule_text_sensor(0, &ro_light);
+  ro.hub.set_filter_m9_entities(false);
+  ro.hub.setup();
+  assert(!ro_light.is_internal());
+  assert(!ro.hub.send_output_schedule(0, "08:00-09:00") && ro.status_has("Refus"));
   std::printf("[PASS] test_schedules\n");
 }
 

@@ -788,6 +788,61 @@ text_sensor:
       web_server:
         sorting_group_id: web_grp_ctrl
         sorting_weight: 21
+    # Plannings du coffret, en lecture seule : ils se modifient avec la carte « Planning Klereo » (homeassistant/README.md)
+    filtration_schedule:
+      name: "Plages Filtration"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 23
+    lighting_schedule:
+      name: "Plages Éclairage"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 25
+    aux1_schedule:
+      name: "Plages Auxiliaire 1"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 32
+    aux2_schedule:
+      name: "Plages Auxiliaire 2"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 33
+    aux3_schedule:
+      name: "Plages Auxiliaire 3"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 34
+    aux4_schedule:
+      name: "Plages Auxiliaire 4"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 35
+    filtration_forbidden:
+      name: "Interdiction Filtration"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 23
+    skimming_schedule:
+      name: "Planning Écrémage"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 23
+    heating_forbidden:
+      name: "Interdiction Chauffage"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 27
     # Rôle donné à chaque entrée dans la configuration du M9
     input_flow_role:
       name: "Affectation Flowswitch Multicapteur"
@@ -857,66 +912,6 @@ text_sensor:
       web_server:
         sorting_group_id: web_grp_diag
         sorting_weight: 67
-
-# Plages suivies quand la sortie est en mode « Plages horaires ». Exemple : 08:00-12:00,14:00-18:15
-# Filtration à plusieurs vitesses : 10:00-18:15:1 (le dernier chiffre est la vitesse). « Aucune » efface tout.
-text:
-  - platform: klereo_local
-    filtration_schedule:
-      name: "Plages Filtration"
-      device_id: klereo_m9
-      web_server:
-        sorting_group_id: web_grp_ctrl
-        sorting_weight: 23
-    lighting_schedule:
-      name: "Plages Éclairage"
-      device_id: klereo_m9
-      web_server:
-        sorting_group_id: web_grp_ctrl
-        sorting_weight: 25
-    aux1_schedule:
-      name: "Plages Auxiliaire 1"
-      device_id: klereo_m9
-      web_server:
-        sorting_group_id: web_grp_ctrl
-        sorting_weight: 32
-    aux2_schedule:
-      name: "Plages Auxiliaire 2"
-      device_id: klereo_m9
-      web_server:
-        sorting_group_id: web_grp_ctrl
-        sorting_weight: 33
-    aux3_schedule:
-      name: "Plages Auxiliaire 3"
-      device_id: klereo_m9
-      web_server:
-        sorting_group_id: web_grp_ctrl
-        sorting_weight: 34
-    aux4_schedule:
-      name: "Plages Auxiliaire 4"
-      device_id: klereo_m9
-      web_server:
-        sorting_group_id: web_grp_ctrl
-        sorting_weight: 35
-    # Interdictions et écrémage : le site Connect ne les propose qu'en mode régulé
-    filtration_forbidden:
-      name: "Interdiction Filtration"
-      device_id: klereo_m9
-      web_server:
-        sorting_group_id: web_grp_ctrl
-        sorting_weight: 23
-    skimming_schedule:
-      name: "Planning Écrémage"
-      device_id: klereo_m9
-      web_server:
-        sorting_group_id: web_grp_ctrl
-        sorting_weight: 23
-    heating_forbidden:
-      name: "Interdiction Chauffage"
-      device_id: klereo_m9
-      web_server:
-        sorting_group_id: web_grp_ctrl
-        sorting_weight: 27
 
 event:
   - platform: klereo_local

@@ -31,9 +31,6 @@
 #ifdef USE_TEXT_SENSOR
 #include "esphome/components/text_sensor/text_sensor.h"
 #endif
-#ifdef USE_TEXT
-#include "esphome/components/text/text.h"
-#endif
 #ifdef USE_BUTTON
 #include "esphome/components/button/button.h"
 #endif
@@ -62,6 +59,7 @@ static constexpr uint8_t kScheduleCount = 9;
 static constexpr uint8_t kSkimmingSchedule = 8;
 static constexpr uint8_t kScheduleOutIdx[kScheduleCount] = {0, 1, 5, 6, 7, 9, 1, 4, 1};
 static constexpr uint8_t kSchedulePlanIdx[kScheduleCount] = {0, 1, 5, 6, 7, 8, 17, 16, 18};
+
 
 enum class BridgeMode : uint8_t {
   COEXISTENCE = 0,
@@ -343,9 +341,9 @@ class KlereoLocalHub : public esphome::Component {
   void set_web_server_switch(esphome::switch_::Switch *s) { sw_web_server_ = s; }
   void set_filter_m9_entities_switch(esphome::switch_::Switch *s) { sw_filter_m9_ = s; }
 #endif
-#ifdef USE_TEXT
-  void set_schedule_text(uint8_t idx, esphome::text::Text *t) {
-    if (idx < kScheduleCount) txt_schedule_[idx] = t;
+#ifdef USE_TEXT_SENSOR
+  void set_schedule_text_sensor(uint8_t idx, esphome::text_sensor::TextSensor *t) {
+    if (idx < kScheduleCount) ts_schedule_[idx] = t;
   }
 #endif
 #ifdef USE_SELECT
@@ -663,8 +661,8 @@ class KlereoLocalHub : public esphome::Component {
   esphome::switch_::Switch *sw_web_server_ = nullptr;
   esphome::switch_::Switch *sw_filter_m9_ = nullptr;
 #endif
-#ifdef USE_TEXT
-  esphome::text::Text *txt_schedule_[kScheduleCount] = {};
+#ifdef USE_TEXT_SENSOR
+  esphome::text_sensor::TextSensor *ts_schedule_[kScheduleCount] = {};
 #endif
 #ifdef USE_SELECT
   esphome::select::Select *sel_filtration_mode_ = nullptr;
@@ -811,19 +809,6 @@ class KlereoFilterM9Switch : public esphome::switch_::Switch {
 };
 #endif
 
-#ifdef USE_TEXT
-class KlereoScheduleText : public esphome::text::Text {
- public:
-  KlereoScheduleText(KlereoLocalHub *hub, uint8_t idx) : hub_(hub), idx_(idx) {}
- protected:
-  void control(const std::string &value) override {
-    // Accepted: the new schedule is published when the M9 acknowledges it
-    if (!hub_->send_output_schedule(idx_, value)) this->publish_state(std::string(this->state));
-  }
-  KlereoLocalHub *hub_;
-  uint8_t idx_;
-};
-#endif
 
 #ifdef USE_SELECT
 class KlereoFiltrationModeSelect : public esphome::select::Select {

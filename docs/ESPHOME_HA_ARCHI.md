@@ -141,11 +141,12 @@ esphome/
 
 ## Actions Home Assistant
 
-Les usages courants passent par les entités. Ces 8 actions (`esphome.<nom>_<action>`) couvrent le reste :
+Les usages courants passent par les entités. Ces 9 actions (`esphome.<nom>_<action>`) couvrent le reste :
 
 | Action | Trame | Niveau | Paramètres |
 |---|---|:---:|---|
-| `set_schedule` | `0D` | 10 (18 : dosage) | `plan_index` (`0..18`, `254` par vitesse, `255` calculé), `slots` |
+| `set_schedule` | `0D` | 10 (18 : dosage) | `plan_index` (`0..18`, `254` par vitesse, `255` calculé), `slots` (`08:00-12:00,14:00-18:00`, `:2` après une plage = vitesse, `Aucune` = vide) |
+| `set_output_schedule` | `0D` | 10 | `schedule` (`0` éclairage, `1` filtration, `2..5` auxiliaires 1 à 4, `6` interdiction filtration, `7` interdiction chauffage, `8` écrémage), `slots` (même format). Utilisée par la carte Planning Klereo |
 | `set_output` | `21` | 10 (18 : dosage et choc) | `out_index`, `mode` (`0..6, 8, 9`), `state` (`0..4`) |
 | `calibrate_probe` | `74 05` | 10 | `probe_index`, `ref_value` (`0.0` = remise à zéro) ¹ |
 | `enable_probe` | `74 04` | 18 | `probe_index`, `enabled` ¹ |

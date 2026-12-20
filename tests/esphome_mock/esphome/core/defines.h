@@ -9,4 +9,3 @@
 #define USE_UPDATE 1
 #define USE_EVENT 1
 #define USE_TIME 1
-#define USE_TEXT 1

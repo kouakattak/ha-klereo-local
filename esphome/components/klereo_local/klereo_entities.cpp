@@ -488,21 +488,19 @@ void KlereoLocalHub::process_alerts() {
 }
 
 void KlereoLocalHub::publish_schedules(uint8_t cmd) {
-#ifdef USE_TEXT
-  auto show = [](esphome::text::Text *t, const std::string &v) {
+#ifdef USE_TEXT_SENSOR
+  auto show = [](esphome::text_sensor::TextSensor *t, const std::string &v) {
     if (t != nullptr && t->state != v) t->publish_state(v);
   };
   for (uint8_t i = 0; i < kScheduleCount && cmd == RESP_PLAN; ++i) {
     const uint8_t plan = kSchedulePlanIdx[i];
-    if (plan != 1 && state_.plan_valid[plan]) show(txt_schedule_[i], format_schedule(state_.plans[plan], false));
+    if (plan != 1 && state_.plan_valid[plan]) show(ts_schedule_[i], format_schedule(state_.plans[plan], false));
   }
   if (filtration_has_speed_schedule()) {
-    if (state_.plan_vf_valid) show(txt_schedule_[1], format_schedule(state_.plan_vf, true));
+    if (state_.plan_vf_valid) show(ts_schedule_[1], format_schedule(state_.plan_vf, true));
   } else if (state_.plan_valid[1]) {
-    show(txt_schedule_[1], format_schedule(state_.plans[1], false));
+    show(ts_schedule_[1], format_schedule(state_.plans[1], false));
   }
-#endif
-#ifdef USE_TEXT_SENSOR
   // Times worked out by the M9 in regulated mode. The speed is the same for the whole day (pump settings)
   if (ts_regul_schedule_ != nullptr && state_.plan_filtre_auto_valid) {
     std::string txt = format_schedule(state_.plan_filtre_auto, false);

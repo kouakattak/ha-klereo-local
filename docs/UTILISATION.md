@@ -9,23 +9,24 @@ Les éléments affichés dépendent de votre coffret et de votre niveau d'accès
 | Mode Filtration | Ce qui se passe |
 |---|---|
 | **Régulé** | Le M9 choisit les horaires selon la température de l'eau. Ils s'affichent dans **Planning Filtration Régulée** |
-| **Plages horaires** | La pompe suit **vos** horaires, écrits dans **Plages Filtration** |
+| **Plages horaires** | La pompe suit **vos** horaires, affichés dans **Plages Filtration** |
 | **Vitesse 1 à 4** | La pompe tourne en continu |
 | **Arrêt** | La pompe reste arrêtée : l'eau n'est plus traitée |
 | Contre-lavage | Fait tourner la pompe pendant la durée réglée sur l'afficheur, pour un lavage manuel (jamais testé) |
 
-## Écrire un planning
+## Modifier un planning
 
-| Vous voulez | Écrivez |
-|---|---|
-| De 19 h à 22 h 15 | `19:00-22:15` |
-| Deux créneaux | `08:00-12:00,14:00-18:00` |
-| Toute la nuit | `22:00-06:00` |
-| Filtration en vitesse 2 | `10:00-18:00:2` |
-| Tout effacer | `Aucune` |
+Les plannings s'affichent dans **Plages Éclairage**, **Plages Filtration**… (`Aucune` = vide). Pour les modifier, ajoutez la carte **Planning Klereo** ([installation](../homeassistant/README.md#carte-planning-klereo)). Elle reprend la grille du site Klereo : une case par quart d'heure.
 
-- Les horaires vont de 15 en 15 minutes et se répètent chaque jour.
-- Ils sont enregistrés dans le coffret : ils marchent même si Home Assistant est arrêté.
+- **Clic** sur une case : marche / arrêt. Pour la filtration à vitesses : vitesse 1, 2… puis arrêt.
+- **Majuscule + clic**, ou **glisser** le doigt ou la souris : même valeur sur toute la plage.
+- **Valider** envoie le planning ; la carte affiche « Enregistré dans le coffret » quand il est confirmé.
+
+À savoir :
+
+- Les plages se répètent chaque jour.
+- Dans une automatisation, utilisez l'action `set_output_schedule` ([actions Home Assistant](ESPHOME_HA_ARCHI.md#actions-home-assistant)).
+- Les plannings sont enregistrés dans le coffret : ils marchent même si Home Assistant est arrêté.
 - **Plages Éclairage**, **Filtration** et **Auxiliaire** ne s'appliquent que si le mode correspondant est sur **Plages horaires**.
 - **Interdiction Filtration**, **Interdiction Chauffage** : heures où l'appareil ne doit pas tourner.
 - **Planning Écrémage** : heures où la pompe passe en vitesse élevée.

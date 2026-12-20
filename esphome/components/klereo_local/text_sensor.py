@@ -55,10 +55,24 @@ TEXT_SENSORS = {
     ),
 }
 
+# Schedules, read only: they are changed with the schedule editor (select.py / button.py). Index in kScheduleOutIdx
+SCHEDULES = {
+    "lighting_schedule": (0, "mdi:lightbulb-on-outline"),
+    "filtration_schedule": (1, "mdi:pump"),
+    "aux1_schedule": (2, "mdi:calendar-clock"),
+    "aux2_schedule": (3, "mdi:calendar-clock"),
+    "aux3_schedule": (4, "mdi:calendar-clock"),
+    "aux4_schedule": (5, "mdi:calendar-clock"),
+    "filtration_forbidden": (6, "mdi:pump-off"),
+    "heating_forbidden": (7, "mdi:radiator-off"),
+    "skimming_schedule": (8, "mdi:waves-arrow-up"),
+}
+
 CONFIG_SCHEMA = cv.Schema(
     {
         cv.GenerateID(CONF_KLEREO_ID): cv.use_id(KlereoLocalHub),
         **{cv.Optional(k): schema for k, (_, schema) in TEXT_SENSORS.items()},
+        **{cv.Optional(k): text_sensor.text_sensor_schema(icon=icon) for k, (_, icon) in SCHEDULES.items()},
     }
 )
 
@@ -69,3 +83,7 @@ async def to_code(config):
         if key in config:
             ts = await text_sensor.new_text_sensor(config[key])
             cg.add(getattr(hub, setter)(ts))
+    for key, (idx, _) in SCHEDULES.items():
+        if key in config:
+            ts = await text_sensor.new_text_sensor(config[key])
+            cg.add(hub.set_schedule_text_sensor(idx, ts))

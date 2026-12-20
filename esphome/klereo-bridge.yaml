@@ -35,6 +35,22 @@ api:
             data: !lambda |-
               root["ok"] = id(klereo).last_command_ok();
               root["status"] = id(klereo).last_command_status();
+    # Planning d'une sortie, utilisé par la carte « Planning Klereo » : schedule 0 éclairage, 1 filtration (avec
+    # vitesses si la pompe en a), 2..5 auxiliaires 1..4, 6 interdiction filtration, 7 interdiction chauffage, 8 écrémage
+    - action: set_output_schedule
+      variables:
+        schedule: int
+        slots: string
+      then:
+        - lambda: |-
+            if (schedule < 0 || schedule > 255) schedule = 255;
+            id(klereo).send_output_schedule(static_cast<uint8_t>(schedule), slots);
+        - api.respond:
+            success: !lambda 'return id(klereo).last_command_ok();'
+            error_message: !lambda 'return id(klereo).last_command_ok() ? std::string("") : id(klereo).last_command_status();'
+            data: !lambda |-
+              root["ok"] = id(klereo).last_command_ok();
+              root["status"] = id(klereo).last_command_status();
     - action: set_output
       variables:
         out_index: int

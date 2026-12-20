@@ -157,15 +157,15 @@ views:
                 name: Mode Filtration
               - entity: sensor.klereo_local_bridge_XXXXXX_planning_filtration_regulee
                 name: Planning régulé du jour
-              - entity: text.klereo_local_bridge_XXXXXX_plages_filtration
+              - entity: sensor.klereo_local_bridge_XXXXXX_plages_filtration
                 name: Plages Filtration
-              - entity: text.klereo_local_bridge_XXXXXX_interdiction_filtration
+              - entity: sensor.klereo_local_bridge_XXXXXX_interdiction_filtration
                 name: Interdiction Filtration
-              - entity: text.klereo_local_bridge_XXXXXX_planning_ecremage
+              - entity: sensor.klereo_local_bridge_XXXXXX_planning_ecremage
                 name: Planning Écrémage
               - entity: select.klereo_local_bridge_XXXXXX_mode_eclairage
                 name: Mode Éclairage
-              - entity: text.klereo_local_bridge_XXXXXX_plages_eclairage
+              - entity: sensor.klereo_local_bridge_XXXXXX_plages_eclairage
                 name: Plages Éclairage
               - entity: number.klereo_local_bridge_XXXXXX_minuterie_eclairage
                 name: Minuterie Éclairage
@@ -185,6 +185,11 @@ views:
                 name: Décalage horloge M9
               - entity: button.klereo_local_bridge_XXXXXX_synchroniser_horloge_m9
                 name: Sync. Horloge M9
+          # Carte Planning Klereo : ressource à ajouter d'abord (voir README)
+          - type: custom:klereo-planning-card
+            entity: sensor.klereo_local_bridge_XXXXXX_plages_filtration
+          - type: custom:klereo-planning-card
+            entity: sensor.klereo_local_bridge_XXXXXX_plages_eclairage
 
       # ========================================================================
       # 3. CONSIGNES CHIMIE — Visible dès Avancé (16+)
