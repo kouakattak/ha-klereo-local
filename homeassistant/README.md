@@ -23,7 +23,8 @@ Une carte par planning : `plages_eclairage`, `plages_filtration`, `plages_auxili
 | Option | Rôle |
 |---|---|
 | `name` | Titre de la carte |
+| `always` | `true` : afficher même quand le mode de la sortie n'utilise pas ce planning |
 | `speeds` | Filtration : nombre de vitesses de la pompe (sinon jusqu'à 4) |
 | `device` | Avec plusieurs passerelles, si la carte ne trouve pas la bonne : nom du nœud ESPHome, ex. `klereo_local_v4_a1b2c3` |
 
-Il faut le niveau d'accès **Client (10)** ou plus pour valider.
+La carte suit le mode de la sortie, comme le site Klereo : elle ne s'affiche que lorsque le planning sert (voir [Utilisation](../docs/UTILISATION.md#modifier-un-planning)). Il faut le niveau d'accès **Client (10)** ou plus pour valider.

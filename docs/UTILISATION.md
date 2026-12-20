@@ -22,6 +22,12 @@ Les plannings s'affichent dans **Plages Éclairage**, **Plages Filtration**… (
 - **Majuscule + clic**, ou **glisser** le doigt ou la souris : même valeur sur toute la plage.
 - **Valider** envoie le planning ; la carte affiche « Enregistré dans le coffret » quand il est confirmé.
 
+Comme sur le site Klereo, la carte suit le mode de la sortie :
+
+- Les plages d'une sortie ne s'affichent qu'en mode **Plages horaires**.
+- En filtration **Régulé**, la carte montre le planning calculé par le coffret (lecture seule), et les cartes **Interdiction filtration** et **Écrémage** apparaissent.
+- **Interdiction chauffage** n'apparaît qu'en chauffage **Auto**.
+
 À savoir :
 
 - Les plages se répètent chaque jour.

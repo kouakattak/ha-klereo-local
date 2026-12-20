@@ -7,6 +7,11 @@
 // name: Éclairage                                     (facultatif)
 // speeds: 3                                           (facultatif, filtration : nombre de vitesses de la pompe)
 // device: klereo_local_v4_123456                      (facultatif, si plusieurs passerelles)
+// always: true                                        (facultatif : afficher quel que soit le mode de la sortie)
+//
+// Comme sur le site Klereo, la carte suit le mode de la sortie : les plages ne s'affichent qu'en « Plages horaires ».
+// En filtration « Régulé », elle montre le planning calculé par le coffret (lecture seule), et les interdictions et
+// l'écrémage, qui ne servent qu'en régulé. L'interdiction de chauffage ne s'affiche qu'en chauffage « Auto ».
 
 const SCHEDULES = [
   ["plages_eclairage", "Éclairage"],
@@ -20,6 +25,20 @@ const SCHEDULES = [
   ["planning_ecremage", "Écrémage"],
 ];
 const FORBIDDEN = new Set([6, 7]);
+// Per schedule: the select giving the mode of the output, and the modes where the schedule is used
+const PLAGES = "Plages horaires";
+const REGUL = "Régulé";
+const MODES = [
+  ["mode_eclairage", [PLAGES]],
+  ["mode_filtration", [PLAGES]],
+  ["mode_auxiliaire_1", [PLAGES]],
+  ["mode_auxiliaire_2", [PLAGES]],
+  ["mode_auxiliaire_3", [PLAGES]],
+  ["mode_auxiliaire_4", [PLAGES]],
+  ["mode_filtration", [REGUL]],
+  ["mode_chauffage", ["Auto"]],
+  ["mode_filtration", [REGUL]],
+];
 const ACTION = "_set_output_schedule";
 
 function pad(n) {
@@ -87,6 +106,9 @@ class KlereoPlanningCard extends HTMLElement {
     const idx = SCHEDULES.findIndex(([suffix]) => config.entity.endsWith(suffix));
     this._schedule = config.schedule !== undefined ? Number(config.schedule) : idx;
     if (!(this._schedule >= 0 && this._schedule <= 8)) throw new Error("Planning inconnu : indiquez « schedule » (0 à 8)");
+    // Entities of the same M9: sensor.<prefix>plages_filtration -> select.<prefix>mode_filtration
+    const suffix = idx >= 0 ? SCHEDULES[idx][0] : null;
+    this._prefix = suffix ? config.entity.slice("sensor.".length, -suffix.length) : null;
     this._edit = null;
     this._message = "";
     this._render();
@@ -103,14 +125,36 @@ class KlereoPlanningCard extends HTMLElement {
       this._message = "Enregistré dans le coffret";
     }
     // Home Assistant calls this on every change of any entity: redraw only when this card's data changes
-    const key = `${cur ? cur.state : ""}|${this._service() || ""}`;
+    const key = `${cur ? cur.state : ""}|${this._service() || ""}|${this._view()}|${this._regulatedText() || ""}`;
     if (key === this._key && this.shadowRoot) return;
     this._key = key;
     this._render();
   }
 
   getCardSize() {
-    return 5;
+    return this._view() === "hidden" ? 0 : 5;
+  }
+
+  _modeState() {
+    if (!this._prefix || !this._hass) return null;
+    const st = this._hass.states["select." + this._prefix + MODES[this._schedule][0]];
+    return st && st.state !== "unknown" && st.state !== "unavailable" ? st.state : null;
+  }
+
+  _regulatedText() {
+    if (!this._prefix || !this._hass || this._schedule !== 1) return null;
+    const st = this._hass.states["sensor." + this._prefix + "planning_filtration_regulee"];
+    return st ? st.state : null;
+  }
+
+  // edit: the schedule is in use; regulated: filtration worked out by the M9; hidden: not used in this mode.
+  // Mode unknown (entity hidden at this access level, or not read yet): shown, as nothing tells otherwise.
+  _view() {
+    if (!this._config || this._config.always) return "edit";
+    const mode = this._modeState();
+    if (mode === null || MODES[this._schedule][1].includes(mode)) return "edit";
+    if (this._schedule === 1 && mode === REGUL) return "regulated";
+    return "hidden";
   }
 
   static getStubConfig(hass) {
@@ -242,24 +286,37 @@ class KlereoPlanningCard extends HTMLElement {
     root.querySelector("#cancel").disabled = !this._edit || this._busy;
     root.querySelector("#clear").disabled = this._busy || !this._writable;
     root.querySelector("#msg").textContent = this._message;
-    root.querySelector("#summary").textContent = formatSchedule(this._edit || this._slots, this._withSpeedNow);
+    root.querySelector("#summary").textContent =
+      this._view() === "regulated" ? this._regulatedText() || "" : formatSchedule(this._edit || this._slots, this._withSpeedNow);
   }
 
   _render() {
     if (!this._config || !this._hass) return;
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    const view = this._view();
+    this.style.display = view === "hidden" ? "none" : "";
+    if (view === "hidden") {
+      this.shadowRoot.innerHTML = "";
+      return;
+    }
+    const regulated = view === "regulated";
     const st = this._hass.states[this._config.entity];
-    const text = st ? st.state : undefined;
-    const unknown = !st || text === "unknown" || text === "unavailable" || text === "";
-    this._withSpeedNow = this._withSpeed(text);
-    const parsed = unknown ? null : parseSchedule(text, this._withSpeedNow);
+    // Regulated: "12:00-14:30 (V1, 45 %)", the same speed all day
+    const regText = regulated ? this._regulatedText() : null;
+    const regSpeed = regText && regText.match(/\(V(\d)/);
+    const text = regulated ? (regText || "").replace(/\s*\(.*\)\s*$/, "") : st ? st.state : undefined;
+    const unknown = regulated ? !regText || regText === "unknown" || regText === "unavailable" : !st || text === "unknown" || text === "unavailable" || text === "";
+    this._withSpeedNow = regulated ? !!regSpeed : this._withSpeed(text);
+    let parsed = unknown ? null : parseSchedule(text, this._withSpeedNow);
+    if (parsed && regSpeed) parsed = parsed.map((v) => (v ? Number(regSpeed[1]) : 0));
     this._slots = parsed || new Array(96).fill(0);
+    if (regulated) this._edit = null;
     const service = this._service();
-    this._writable = !!parsed && !!service;
-    const title =
-      this._config.name || (SCHEDULES[this._schedule] || [])[1] || (st && st.attributes.friendly_name) || "Planning";
+    this._writable = !regulated && !!parsed && !!service;
+    const name = this._config.name || (SCHEDULES[this._schedule] || [])[1] || (st && st.attributes.friendly_name) || "Planning";
+    const title = regulated ? name + " (régulée)" : name;
     let note = "";
-    if (unknown) note = "Planning pas encore lu par la passerelle.";
+    if (unknown) note = regulated ? "Planning régulé pas encore calculé." : "Planning pas encore lu par la passerelle.";
     else if (!parsed) note = "Planning illisible : " + text;
     else if (!service)
       note = "Action « set_output_schedule » introuvable : mettez la passerelle à jour, ou indiquez « device » (plusieurs passerelles).";
@@ -272,7 +329,9 @@ class KlereoPlanningCard extends HTMLElement {
       for (let q = h * 4; q < h * 4 + 16; q++) grid += `<div class="slot" data-q="${q}" title="${quarterText(q)}"></div>`;
       grid += "</div>";
     }
-    const legend = this._withSpeedNow
+    const legend = regulated
+      ? "Calculé chaque jour par le coffret selon la température de l'eau. Pour choisir vos horaires, passez en « Plages horaires »."
+      : this._withSpeedNow
       ? "Clic : vitesse suivante (1, 2… puis arrêt)."
       : FORBIDDEN.has(this._schedule)
         ? "Rouge : interdit. Clic : interdire / autoriser."
@@ -298,6 +357,7 @@ class KlereoPlanningCard extends HTMLElement {
         .help { font-size: .8em; color: var(--secondary-text-color); margin-top: 2px; }
         .note { font-size: .85em; color: var(--warning-color, #ff9800); margin-top: 6px; }
         .bar { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+        .bar[hidden] { display: none; }
         button { font: inherit; padding: 6px 14px; border-radius: 4px; border: 1px solid var(--divider-color);
                  background: var(--card-background-color); color: var(--primary-text-color); cursor: pointer; }
         button.primary { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: transparent; }
@@ -307,9 +367,9 @@ class KlereoPlanningCard extends HTMLElement {
       <ha-card>
         <div class="head"><div class="title"></div><div id="summary"></div></div>
         <div class="grid ${this._writable ? "" : "ro"}">${grid}</div>
-        <div class="help">${legend} Majuscule + clic ou glisser : toute la plage.</div>
+        <div class="help">${legend}${regulated ? "" : " Majuscule + clic ou glisser : toute la plage."}</div>
         ${note ? `<div class="note"></div>` : ""}
-        <div class="bar">
+        <div class="bar" ${regulated ? "hidden" : ""}>
           <button id="ok" class="primary">Valider</button>
           <button id="cancel">Annuler</button>
           <button id="clear">Tout effacer</button>
