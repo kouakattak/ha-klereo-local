@@ -61,7 +61,7 @@ La carte redémarre à chaque changement. **C'est terminé !** Suite : [utiliser
 | Mesures « inconnu » | Plus rien reçu depuis 3 minutes : vérifiez le coffret, le Connect et la distance |
 | Une commande ne marche pas | Lisez **Statut Dernière Action** : la raison y est écrite |
 
-Pour une bonne liaison, **Signal Radio M9** doit être au-dessus de -80 dBm (-60 est mieux que -80).
+Pour une bonne liaison, **Signal Radio M9** doit être au-dessus de -90 dBm (-70 est mieux que -90).
 
 ## Câblage du DevKit V1
 
