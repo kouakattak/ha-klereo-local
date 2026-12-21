@@ -107,7 +107,7 @@ esphome/
 
 ### Comportement
 
-- **Entités** : le matériel absent et les contrôles hors niveau sont masqués au démarrage. Un changement de niveau redémarre la passerelle. Remonter de niveau rend les mêmes `entity_id`.
+- **Entités** : le matériel absent et les contrôles hors niveau sont masqués au démarrage. Une sortie compte comme présente si elle a un relais (`map` ≠ `31`) ; la sortie `3` aussi dès qu'un électrolyseur est détecté. Un changement de niveau redémarre la passerelle. Remonter de niveau rend les mêmes `entity_id`.
 - **Commandes** : file de 16, traitée avant les lectures automatiques. L'état affiché ne change qu'après la réponse du M9. Un refus ou un échec remet l'état réel et écrit la raison dans **Statut Dernière Action**.
 - **Lien perdu** : après 180 s sans trame, les mesures passent à *inconnu*.
 - **Alertes** : les 16 cases du M9 sont suivies et conservées en NVS, pour ne pas répéter un événement au redémarrage.

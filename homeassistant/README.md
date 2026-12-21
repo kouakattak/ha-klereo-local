@@ -2,7 +2,7 @@
 
 Trois onglets :
 
-- **Piscine** : mesures, alertes, filtration, éclairage, traitement. Ce qu'on regarde tous les jours.
+- **Piscine** : mesures, alertes, filtration, éclairage, traitement, bandeaux pendant un chlore choc ou une suspension, courbes sur 7 jours (température, pH, Redox). Ce qu'on regarde tous les jours.
 - **Plannings** : les grilles horaires (carte ci-dessous).
 - **Réglages** : consignes pH et Redox, mode bassin, modes de régulation (pH, traitement avec chlore choc), suspensions, auxiliaires, état de la passerelle.
 

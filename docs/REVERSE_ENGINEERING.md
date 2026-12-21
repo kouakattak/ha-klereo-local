@@ -178,6 +178,10 @@ $$\text{mode\_state} = (\text{newState} \ll 4) \mid (\text{newMode} \ \& \ \text
 ### `96` — Sorties (27 B, 9/9 sorties actives vérifiées)
 Index : `0`=Éclairage, `1`=Filtration, `2`=pH-, `3`=Désinfectant, `4`=Chauffage, `5..7,9`=Aux 1..4, `8`=Floculant, `15`=Hybride.
 
+- Avec un électrolyseur, la sortie `3` le pilote sans relais (`map` = `31`) : elle existe quand même, et son mode porte le traitement choc.
+- L'application Klereo ne montre jamais la sortie `15` : son mode est affiché « Auto », asservi au traitement (`app.js`, `SCHED_TRAIT2`). Le bloc Traitement indique la source hybride avec `flags` bits `13..14`.
+- `map` ≠ `31` ne suffit pas à dire qu'une sortie est déclarée : le cloud peut omettre une sortie câblée (le floculant `8` sur une installation vue). La règle du cloud reste inconnue.
+
 | Octets | Type | Champ |
 |---|---|---|
 | `4` | u8 | `index` |
