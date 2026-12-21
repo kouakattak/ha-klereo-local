@@ -876,7 +876,8 @@ bool KlereoLocalHub::send_trait_hold(int hours, int target) {
 void KlereoLocalHub::start_hold(int which, uint8_t hours, uint32_t now) {
   hold_known_[which] = true;
   hold_start_ms_[which] = now;
-  hold_end_ms_[which] = hours == 0 ? 0 : (now + hours * 3600000u) | 1u;  // | 1: never 0 while running
+  hold_running_[which] = hours != 0;
+  hold_end_ms_[which] = now + hours * 3600000u;
   publish_hold(which, now);
 }
 
@@ -884,12 +885,12 @@ void KlereoLocalHub::start_hold(int which, uint8_t hours, uint32_t now) {
 void KlereoLocalHub::publish_hold(int which, uint32_t now) {
   if (!hold_known_[which]) return;
   float hours = 0.0f;
-  if (hold_end_ms_[which] != 0) {
+  if (hold_running_[which]) {
     const int32_t left = static_cast<int32_t>(hold_end_ms_[which] - now);
     if (left > 0) {
-      hours = std::ceil(left / 3600000.0f);
+      hours = static_cast<float>((static_cast<uint32_t>(left) + 3599999u) / 3600000u);
     } else {
-      hold_end_ms_[which] = 0;
+      hold_running_[which] = false;
     }
   }
 #ifdef USE_NUMBER
@@ -911,9 +912,9 @@ void KlereoLocalHub::poll_holds(uint32_t now) {
 void KlereoLocalHub::on_alerts_complete(bool suspended, uint32_t now) {
   if (suspended) return;
   for (int which = 0; which < 2; ++which) {
-    if (hold_known_[which] && (hold_end_ms_[which] == 0 || now - hold_start_ms_[which] < 600000u)) continue;
+    if (hold_known_[which] && (!hold_running_[which] || now - hold_start_ms_[which] < 600000u)) continue;
     hold_known_[which] = true;
-    hold_end_ms_[which] = 0;
+    hold_running_[which] = false;
     publish_hold(which, now);
   }
 }

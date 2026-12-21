@@ -2483,6 +2483,15 @@ static void test_suspension_countdown() {
   read_slots();
   assert(ph_hold.state == 0.0f);
 
+  for (int odd = 0; odd < 2; ++odd) {  // 1 h shows 1, never 2, whatever the time of the confirmation
+    advance_mock_millis(static_cast<uint32_t>(odd));
+    ph_hold.make_call_value(1.0f);
+    run_for(r.hub, 1500);
+    assert(ph_hold.state == 1.0f);
+    ph_hold.make_call_value(0.0f);
+    run_for(r.hub, 1500);
+    assert(ph_hold.state == 0.0f);
+  }
   hold.make_call_value(2.0f);  // Both: the pH one follows
   run_for(r.hub, 1500);
   assert(hold.state == 2.0f && ph_hold.state == 2.0f);

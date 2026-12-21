@@ -576,7 +576,8 @@ class KlereoLocalHub : public esphome::Component {
   uint32_t recheck_out_ms_ = 0;  // 0 = nothing to read again
   bool hold_known_[2] = {false, false};
   uint32_t hold_start_ms_[2] = {0, 0};
-  uint32_t hold_end_ms_[2] = {0, 0};  // 0 = no suspension
+  uint32_t hold_end_ms_[2] = {0, 0};
+  bool hold_running_[2] = {false, false};
   uint32_t next_hold_tick_ms_ = 0;
   uint32_t quiet_since_ms_ = 0;
   uint32_t last_cca_sample_ms_ = 0;
