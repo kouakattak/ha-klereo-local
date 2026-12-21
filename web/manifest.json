@@ -1,6 +1,6 @@
 {
   "name": "Klereo Local Bridge",
-  "version": "0.2.0-beta.3",
+  "version": "0.2.0-beta.4",
   "home_assistant_domain": "esphome",
   "new_install_prompt_erase": true,
   "new_install_improv_wait_time": 10,
@@ -15,7 +15,7 @@
       ],
       "ota": {
         "path": "firmware/klereo-local-bridge-xiao-esp32s3.ota.bin",
-        "md5": "512491263990750eeee96ad913b781eb",
+        "md5": "b38ccd18589ece6e39d2fcf699a49c44",
         "release_url": "https://github.com/kouakattak/ha-klereo-local/releases"
       }
     },
@@ -29,7 +29,7 @@
       ],
       "ota": {
         "path": "firmware/klereo-local-bridge-esp32dev.ota.bin",
-        "md5": "f060698f6cdc6c89d6cbd6772df52115",
+        "md5": "bd2125085093de12b27c1c2c0f432c63",
         "release_url": "https://github.com/kouakattak/ha-klereo-local/releases"
       }
     }
