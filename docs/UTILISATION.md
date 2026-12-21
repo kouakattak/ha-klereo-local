@@ -54,6 +54,7 @@ Les interrupteurs **Écran** et **Voyant LED** permettent de les éteindre. La L
 ## Électrolyseur
 
 - **Température Mini Électrolyseur** : sous cette température d'eau, l'électrolyseur s'arrête (réglage « Sécurité température » du coffret, 10 à 25 °C). En mode hybride, le chlore liquide prend alors le relais.
+- **Mode Hybride** (lecture seule) : la pompe de chlore liquide suit le mode **Mode Régulation Désinfectant** ; comme dans l'application Klereo, on ne la règle pas à part.
 - **Hybride Actif** : la pompe de chlore liquide injecte.
 
 ## Chlore choc

@@ -60,7 +60,6 @@ DISINFECTANT_MODE_OPTIONS = [
     "Traitement Choc",
 ]
 
-HYBRID_MODE_OPTIONS = DISINFECTANT_MODE_OPTIONS[:-1]  # The M9 only runs a shock on output 3
 
 FLOCCULANT_MODE_OPTIONS = [
     "Arrêt",
@@ -125,9 +124,8 @@ CONFIG_SCHEMA = cv.Schema(
         cv.Optional("flocculant_mode"): select.select_schema(
             KlereoFlocculantModeSelect, icon="mdi:water-opacity", entity_category=ENTITY_CATEGORY_CONFIG
         ),
-        cv.Optional("hybrid_mode"): select.select_schema(
-            KlereoDisinfectantModeSelect, icon="mdi:flask-plus", entity_category=ENTITY_CATEGORY_CONFIG
-        ),
+        # The hybrid pump follows the treatment mode: Klereo never lets the user set it
+        cv.Optional("hybrid_mode"): cv.invalid("hybrid_mode est en lecture seule : déplacez-le sous text_sensor"),
         cv.Optional("aux1_mode"): select.select_schema(KlereoAuxModeSelect, icon="mdi:tune"),
         cv.Optional("aux2_mode"): select.select_schema(KlereoAuxModeSelect, icon="mdi:tune"),
         cv.Optional("aux3_mode"): select.select_schema(KlereoAuxModeSelect, icon="mdi:tune"),
@@ -172,9 +170,6 @@ async def to_code(config):
     if "flocculant_mode" in config:
         sel = await select.new_select(config["flocculant_mode"], hub, options=FLOCCULANT_MODE_OPTIONS)
         cg.add(hub.set_flocculant_mode_select(sel))
-    if "hybrid_mode" in config:
-        sel = await select.new_select(config["hybrid_mode"], hub, 15, options=HYBRID_MODE_OPTIONS)
-        cg.add(hub.set_hybrid_mode_select(sel))
     for key, out_idx, setter in [
         ("aux1_mode", 5, "set_aux1_mode_select"),
         ("aux2_mode", 6, "set_aux2_mode_select"),

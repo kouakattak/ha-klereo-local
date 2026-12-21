@@ -354,7 +354,6 @@ class KlereoLocalHub : public esphome::Component {
   void set_ph_mode_select(esphome::select::Select *s) { sel_ph_mode_ = s; }
   void set_disinfectant_mode_select(esphome::select::Select *s) { sel_disinf_mode_ = s; }
   void set_flocculant_mode_select(esphome::select::Select *s) { sel_floc_mode_ = s; }
-  void set_hybrid_mode_select(esphome::select::Select *s) { sel_hybrid_mode_ = s; }
   void set_aux1_mode_select(esphome::select::Select *s) { sel_aux_mode_[0] = s; }
   void set_aux2_mode_select(esphome::select::Select *s) { sel_aux_mode_[1] = s; }
   void set_aux3_mode_select(esphome::select::Select *s) { sel_aux_mode_[2] = s; }
@@ -414,6 +413,7 @@ class KlereoLocalHub : public esphome::Component {
   void set_klereo_latest_fw_text_sensor(esphome::text_sensor::TextSensor *t) { ts_klereo_latest_fw_ = t; }
   void set_last_command_status_text_sensor(esphome::text_sensor::TextSensor *t) { ts_last_cmd_status_ = t; }
   void set_regulated_schedule_text_sensor(esphome::text_sensor::TextSensor *s) { ts_regul_schedule_ = s; }
+  void set_hybrid_mode_text_sensor(esphome::text_sensor::TextSensor *s) { ts_hybrid_mode_ = s; }
 #endif
 #ifdef USE_BUTTON
   void set_sync_clock_button(esphome::button::Button *b) { btn_sync_clock_ = b; }
@@ -683,7 +683,6 @@ class KlereoLocalHub : public esphome::Component {
   esphome::select::Select *sel_ph_mode_ = nullptr;
   esphome::select::Select *sel_disinf_mode_ = nullptr;
   esphome::select::Select *sel_floc_mode_ = nullptr;
-  esphome::select::Select *sel_hybrid_mode_ = nullptr;
   esphome::select::Select *sel_aux_mode_[4] = {nullptr, nullptr, nullptr, nullptr};
   esphome::select::Select *sel_pool_mode_ = nullptr;
   esphome::select::Select *sel_trait_type_ = nullptr;
@@ -717,6 +716,7 @@ class KlereoLocalHub : public esphome::Component {
 #ifdef USE_TEXT_SENSOR
   esphome::text_sensor::TextSensor *ts_last_alert_ = nullptr;
   esphome::text_sensor::TextSensor *ts_regul_schedule_ = nullptr;
+  esphome::text_sensor::TextSensor *ts_hybrid_mode_ = nullptr;
   esphome::text_sensor::TextSensor *ts_alert_list_ = nullptr;
   esphome::text_sensor::TextSensor *ts_input_role_[kInputCount] = {};
   esphome::text_sensor::TextSensor *ts_discovery_ = nullptr;

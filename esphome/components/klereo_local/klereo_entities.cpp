@@ -263,9 +263,6 @@ void KlereoLocalHub::publish_state_updates(uint8_t cmd) {
     if (sel_floc_mode_ && state_.outs[8].valid) {
       if (const char *lbl = floc_mode_to_label(state_.outs[8])) publish_option_if_changed(sel_floc_mode_, lbl);
     }
-    if (sel_hybrid_mode_ && state_.outs[15].valid) {
-      if (const char *lbl = disinf_mode_to_label(state_.outs[15])) publish_option_if_changed(sel_hybrid_mode_, lbl);
-    }
     for (uint8_t i = 0; i < 4; ++i) {
       if (sel_aux_mode_[i] && state_.outs[kAuxOutIdx[i]].valid) {
         if (const char *lbl = aux_mode_to_label(state_.outs[kAuxOutIdx[i]])) publish_option_if_changed(sel_aux_mode_[i], lbl);
@@ -510,6 +507,12 @@ void KlereoLocalHub::publish_schedules(uint8_t cmd) {
     show(ts_schedule_[1], format_schedule(state_.plans[1], false));
   }
   // Times worked out by the M9 in regulated mode. The speed is the same for the whole day (pump settings)
+  // Hybrid pump (output 15): slaved to the treatment, Klereo never lets the user set it, so shown read-only
+  if (ts_hybrid_mode_ != nullptr && state_.outs[15].valid) {
+    if (const char *lbl = disinf_mode_to_label(state_.outs[15])) {
+      if (ts_hybrid_mode_->state != lbl) ts_hybrid_mode_->publish_state(lbl);
+    }
+  }
   if (ts_regul_schedule_ != nullptr && state_.plan_filtre_auto_valid) {
     std::string txt = format_schedule(state_.plan_filtre_auto, false);
     const uint8_t speed = state_.vf_function_speed(1);

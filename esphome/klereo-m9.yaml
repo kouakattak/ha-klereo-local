@@ -550,13 +550,6 @@ select:
       web_server:
         sorting_group_id: web_grp_ctrl
         sorting_weight: 62
-    hybrid_mode:
-      name: "Mode Hybride"
-      device_id: klereo_m9
-      entity_category: config
-      web_server:
-        sorting_group_id: web_grp_ctrl
-        sorting_weight: 63
     trait_type:
       name: "Type Désinfectant"
       device_id: klereo_m9
@@ -776,6 +769,12 @@ button:
 
 text_sensor:
   - platform: klereo_local
+    hybrid_mode:
+      name: "Mode Hybride"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 63
     last_alert:
       name: "Dernière Alerte"
       device_id: klereo_m9

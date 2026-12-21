@@ -8,6 +8,10 @@ from . import CONF_KLEREO_ID, M9_INPUTS, KlereoLocalHub
 DEPENDENCIES = ["klereo_local"]
 
 TEXT_SENSORS = {
+    "hybrid_mode": (
+        "set_hybrid_mode_text_sensor",
+        text_sensor.text_sensor_schema(icon="mdi:flask-plus", entity_category=ENTITY_CATEGORY_DIAGNOSTIC),
+    ),
     "last_alert": (
         "set_last_alert_text_sensor",
         text_sensor.text_sensor_schema(entity_category=ENTITY_CATEGORY_DIAGNOSTIC),

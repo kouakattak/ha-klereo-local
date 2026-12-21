@@ -620,32 +620,6 @@ views:
       - condition: state
         entity: select.klereo_kompact_m9_mode_regulation_desinfectant
         state_not: unavailable
-    - type: tile
-      entity: select.klereo_kompact_m9_mode_hybride
-      name: Chlore (hybride)
-      grid_options:
-        columns: 12
-      features:
-      - type: select-options
-      features_position: inline
-      hide_state: true
-      visibility:
-      - condition: state
-        entity: select.klereo_kompact_m9_mode_hybride
-        state_not: unavailable
-    - type: tile
-      entity: select.klereo_kompact_m9_mode_floculant
-      name: Floculant
-      grid_options:
-        columns: 12
-      features:
-      - type: select-options
-      features_position: inline
-      hide_state: true
-      visibility:
-      - condition: state
-        entity: select.klereo_kompact_m9_mode_floculant
-        state_not: unavailable
   - type: grid
     cards:
     - type: heading

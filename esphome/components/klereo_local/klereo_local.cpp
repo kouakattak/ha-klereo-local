@@ -944,7 +944,7 @@ void KlereoLocalHub::apply_hardware_entity_filtering() {
   hide_unless(sel_disinf_mode_, has_disinf_ctrl && can(AccessLevel::PISCINIER));
   hide_unless(sel_trait_type_, has_disinf_ctrl && can(AccessLevel::EXPERT));
   hide_unless(sel_floc_mode_, has_floc_out && can(AccessLevel::PISCINIER));
-  hide_unless(sel_hybrid_mode_, has_hyb_out && can(AccessLevel::PISCINIER));
+
   hide_unless(sel_aux_mode_[0], has_out(5) && can(AccessLevel::CLIENT));
   hide_unless(sel_aux_mode_[1], has_out(6) && can(AccessLevel::CLIENT));
   hide_unless(sel_aux_mode_[2], has_out(7) && can(AccessLevel::CLIENT));
@@ -983,6 +983,7 @@ void KlereoLocalHub::apply_hardware_entity_filtering() {
   hide_unless(ts_last_alert_, has_m9);
   hide_unless(ts_alert_list_, has_m9);
   hide_unless(ts_regul_schedule_, has_filt);
+  hide_unless(ts_hybrid_mode_, has_hyb_out);
   for (auto *t : ts_input_role_) hide_unless(t, has_m9);
   // Reading them takes a few transmissions: without the right to transmit, only show what is already known
   hide_unless(ts_electrolyser_ver_, !electrolyser_ver_.empty() || (has_elec && can(AccessLevel::CLIENT)));
