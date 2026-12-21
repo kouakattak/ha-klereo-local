@@ -142,7 +142,7 @@ views:
         %}**{{ hm(f) }}** filtrées sur **{{ hm(n) }}** nécessaires aujourd''hui
 
 
-        Plage prévue : **{{ states(''sensor.klereo_kompact_m9_planning_filtration_regulee'') }}**'
+        {% set p=states(''sensor.klereo_kompact_m9_planning_filtration_regulee'') %}Plage prévue : **{{ p if p not in [''unknown'',''unavailable'',''''] else ''calculée après 10 min de filtration'' }}**'
       text_only: true
       visibility:
       - condition: state
