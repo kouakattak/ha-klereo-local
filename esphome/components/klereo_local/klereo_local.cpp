@@ -984,6 +984,7 @@ void KlereoLocalHub::apply_hardware_entity_filtering() {
   hide_unless(ts_alert_list_, has_m9);
   hide_unless(ts_regul_schedule_, has_filt);
   hide_unless(ts_hybrid_mode_, has_hyb_out);
+  hide_unless(ts_filt_speed_, has_filt && has_vf);
   for (auto *t : ts_input_role_) hide_unless(t, has_m9);
   // Reading them takes a few transmissions: without the right to transmit, only show what is already known
   hide_unless(ts_electrolyser_ver_, !electrolyser_ver_.empty() || (has_elec && can(AccessLevel::CLIENT)));

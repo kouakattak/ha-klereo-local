@@ -11,6 +11,23 @@ esphome:
       relation: via
 
 sensor:
+  # Pump energy for the day, from its power: usable in the Home Assistant energy dashboard
+  - platform: total_daily_energy
+    name: "Énergie Pompe Jour"
+    power_id: klereo_pump_watts
+    device_id: klereo_m9
+    method: left
+    restore: true
+    unit_of_measurement: kWh
+    accuracy_decimals: 2
+    device_class: energy
+    state_class: total_increasing
+    icon: mdi:lightning-bolt
+    filters:
+      - multiply: 0.001
+    web_server:
+      sorting_group_id: web_grp_pool
+      sorting_weight: 51
   - platform: klereo_local
     water_temperature:
       id: m9_water
@@ -101,6 +118,7 @@ sensor:
         sorting_group_id: web_grp_pool
         sorting_weight: 46
     pump_watts:
+      id: klereo_pump_watts
       name: "Puissance Pompe"
       device_id: klereo_m9
       web_server:
@@ -769,6 +787,12 @@ button:
 
 text_sensor:
   - platform: klereo_local
+    filtration_speed:
+      name: "Vitesse Filtration"
+      device_id: klereo_m9
+      web_server:
+        sorting_group_id: web_grp_ctrl
+        sorting_weight: 22
     hybrid_mode:
       name: "Mode Hybride"
       device_id: klereo_m9

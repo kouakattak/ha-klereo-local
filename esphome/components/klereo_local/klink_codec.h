@@ -123,6 +123,7 @@ struct OutputData {
   uint8_t index = 0;
   uint8_t mode = 0;
   uint8_t map = 31;
+  uint8_t run_speed = 0;  // Speed the pump is running at (map byte bits 5..7), 0 = none
   uint8_t status_flags = 0;
   uint16_t flags = 0;
   uint16_t off_delay = 0;

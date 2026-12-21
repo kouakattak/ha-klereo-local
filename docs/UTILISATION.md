@@ -14,6 +14,11 @@ Les éléments affichés dépendent de votre coffret et de votre niveau d'accès
 | **Arrêt** | La pompe reste arrêtée : l'eau n'est plus traitée |
 | Contre-lavage | Fait tourner la pompe pendant la durée réglée sur l'afficheur, pour un lavage manuel (jamais testé) |
 
+Suivi de la pompe :
+
+- **Vitesse Filtration** (pompe à vitesse variable) : `Arrêt` ou la vitesse en cours, `Vitesse 1` à `Vitesse 4`.
+- **Puissance Pompe** (W) et **Énergie Pompe Jour** (kWh, remise à zéro à minuit) : l'énergie est calculée par la passerelle à partir de la puissance ; elle peut alimenter le tableau de bord Énergie de Home Assistant. Une pompe commandée par simple relais ne transmet aucune mesure : puissance et régime restent inconnus, et l'énergie à 0.
+
 ## Modifier un planning
 
 Les plannings s'affichent dans **Plages Éclairage**, **Plages Filtration**… (`Aucune` = vide). Pour les modifier, ajoutez la carte **Planning Klereo** ([installation](../homeassistant/README.md#carte-planning-klereo)). Elle reprend la grille du site Klereo : une case par quart d'heure.
@@ -56,6 +61,7 @@ Les interrupteurs **Écran** et **Voyant LED** permettent de les éteindre. La L
 - **Température Mini Électrolyseur** : sous cette température d'eau, l'électrolyseur s'arrête (réglage « Sécurité température » du coffret, 10 à 25 °C). En mode hybride, le chlore liquide prend alors le relais.
 - **Mode Hybride** (lecture seule) : la pompe de chlore liquide suit le mode **Mode Régulation Désinfectant** ; comme dans l'application Klereo, on ne la règle pas à part.
 - **Hybride Actif** : la pompe de chlore liquide injecte.
+- **Courant Cellule** : une cellule qui produit consomme plusieurs ampères ; sous 0,2 A, la valeur affichée est 0 (électrolyseur à l'arrêt).
 
 ## Chlore choc
 

@@ -414,6 +414,7 @@ class KlereoLocalHub : public esphome::Component {
   void set_last_command_status_text_sensor(esphome::text_sensor::TextSensor *t) { ts_last_cmd_status_ = t; }
   void set_regulated_schedule_text_sensor(esphome::text_sensor::TextSensor *s) { ts_regul_schedule_ = s; }
   void set_hybrid_mode_text_sensor(esphome::text_sensor::TextSensor *s) { ts_hybrid_mode_ = s; }
+  void set_filtration_speed_text_sensor(esphome::text_sensor::TextSensor *s) { ts_filt_speed_ = s; }
 #endif
 #ifdef USE_BUTTON
   void set_sync_clock_button(esphome::button::Button *b) { btn_sync_clock_ = b; }
@@ -717,6 +718,7 @@ class KlereoLocalHub : public esphome::Component {
   esphome::text_sensor::TextSensor *ts_last_alert_ = nullptr;
   esphome::text_sensor::TextSensor *ts_regul_schedule_ = nullptr;
   esphome::text_sensor::TextSensor *ts_hybrid_mode_ = nullptr;
+  esphome::text_sensor::TextSensor *ts_filt_speed_ = nullptr;
   esphome::text_sensor::TextSensor *ts_alert_list_ = nullptr;
   esphome::text_sensor::TextSensor *ts_input_role_[kInputCount] = {};
   esphome::text_sensor::TextSensor *ts_discovery_ = nullptr;

@@ -202,6 +202,7 @@ class VirtualKlereoM9 {
         if (idx < 16) {
           put_out_mode(body.data(), out_mode[idx]);
           write_u16_le(body.data() + 8, out_flags[idx]);
+          body[6] = out_map_byte[idx];
           if (idx == 3) write_u16_le(body.data() + 22, 0x1234);
         }
         break;
@@ -324,6 +325,7 @@ class VirtualKlereoM9 {
   std::map<uint8_t, std::vector<uint8_t>> plans;
   uint8_t out_mode[16];
   uint16_t out_flags[16];
+  uint8_t out_map_byte[16] = {};  // 0x96 b[6]: map bits 0..4, running speed bits 5..7
   uint16_t shock_recur = 0;
   int shocks_started = 0;
   std::vector<uint8_t> last_hold;
@@ -569,6 +571,7 @@ static void test_passive_rx_publishes_all_entities() {
 
   sensor::Sensor s_water, s_air, s_ph, s_redox, s_ph_tank, s_cl_tank, s_watts, s_rpm, s_rssi;
   binary_sensor::BinarySensor bs_cover, bs_filt, bs_shock, bs_link;
+  text_sensor::TextSensor ts_speed;
   text_sensor::TextSensor ts_alert;
   KlereoOutputSwitch sw_light(&hub, 0);
   KlereoFiltrationModeSelect sel_filt(&hub);
@@ -592,6 +595,7 @@ static void test_passive_rx_publishes_all_entities() {
   hub.set_rssi_sensor(&s_rssi);
   hub.set_cover_open_binary_sensor(&bs_cover);
   hub.set_filtration_running_binary_sensor(&bs_filt);
+  hub.set_filtration_speed_text_sensor(&ts_speed);
   hub.set_shock_active_binary_sensor(&bs_shock);
   hub.set_link_ok_binary_sensor(&bs_link);
   hub.set_last_alert_text_sensor(&ts_alert);
@@ -631,12 +635,23 @@ static void test_passive_rx_publishes_all_entities() {
   assert(std::fabs(num_vf2.state - 70.0f) < 0.1f);
   assert(std::fabs(s_watts.state - 420.0f) < 0.5f);
   assert(std::fabs(s_rpm.state - 2100.0f) < 0.5f);
+  write_u16_le(m9.pmp + 10, 0x8000);  // PmpError: no data link with the pump
+  write_u16_le(m9.pmp + 4, 0xFFFF);   // -1 W
+  radio.inject_rx_raw(query_m9(m9, build_read_extra_params(9, 0x0500, 20)), -59);
+  hub.loop();
+  assert(std::isnan(s_watts.state) && std::isnan(s_rpm.state));
+  write_u16_le(m9.pmp + 10, 0);
+  write_u16_le(m9.pmp + 4, 420);
+  radio.inject_rx_raw(query_m9(m9, build_read_extra_params(10, 0x0500, 20)), -59);
+  hub.loop();
+  assert(std::fabs(s_watts.state - 420.0f) < 0.5f);
 
   // 3) Out status (0x96): out 0 = Lighting ON, out 1 = Filtration Manual Speed 2
   m9.out_mode[0] = 0x10;  // manual ON
   m9.out_flags[0] = 0x0001;
   m9.out_mode[1] = 0x20;  // manual (m=0), speed 2 (st=2)
   m9.out_flags[1] = 0x0001;
+  m9.out_map_byte[1] = (2u << 5) | 1u;  // Relay 1, running at speed 2
   radio.inject_rx_raw(query_m9(m9, build_read_out(4, 0)), -60);
   hub.loop();
   radio.inject_rx_raw(query_m9(m9, build_read_out(5, 1)), -60);
@@ -644,6 +659,7 @@ static void test_passive_rx_publishes_all_entities() {
   assert(sw_light.state == true);
   assert(bs_filt.state == true);
   assert(sel_filt.state == "Vitesse 2");
+  assert(ts_speed.state == "Vitesse 2");
   assert(bs_shock.state == false);
 
   std::printf("[PASS] test_passive_rx_publishes_all_entities\n");
@@ -2360,7 +2376,7 @@ static void test_m9_clock_offset() {
 
 static void test_hybrid_electrolyser_and_output_times() {
   Rig r(AccessLevel::READONLY);
-  sensor::Sensor today, total, ta, tr, gas, life, l_today, l_left;
+  sensor::Sensor today, total, ta, tr, gas, life, l_today, l_left, amps;
   r.hub.set_hybrid_today_ml_sensor(&today);
   r.hub.set_hybrid_total_liters_sensor(&total);
   r.hub.set_electrolyser_temp_a_sensor(&ta);
@@ -2369,6 +2385,7 @@ static void test_hybrid_electrolyser_and_output_times() {
   r.hub.set_electrolyser_lifetime_sensor(&life);
   sensor::Sensor min_t;
   r.hub.set_electrolyser_min_temp_sensor(&min_t);
+  r.hub.set_cell_current_sensor(&amps);
   r.hub.set_lighting_today_sensor(&l_today);
   r.hub.set_lighting_remaining_sensor(&l_left);
   r.hub.set_filter_m9_entities(false);
@@ -2385,6 +2402,13 @@ static void test_hybrid_electrolyser_and_output_times() {
   r.hear(build_read_extra_params(3, 0x6B, 22));
   assert(today.state == 100.0f && total.state == 50.0f);
   assert(ta.state == 15.0f && tr.state == -2.0f && gas.state == 7.0f && life.state == 2.0f);
+  // Cell current (@109, cA): a stopped cell reads a few cA of offset, shown as 0
+  write_u16_le(r.m9.extra + 109, 6);
+  r.hear(build_read_extra_params(6, 0x6B, 22));
+  assert(amps.state == 0.0f);
+  write_u16_le(r.m9.extra + 109, 520);
+  r.hear(build_read_extra_params(7, 0x6B, 22));
+  assert(std::fabs(amps.state - 5.2f) < 0.01f);
   // Elec_TempSecurity (@126, signed °C): the electrolyser stops below it; -128 means no limit
   r.m9.params[126] = 15;
   r.hear(build_read_params(4, 112, 16));

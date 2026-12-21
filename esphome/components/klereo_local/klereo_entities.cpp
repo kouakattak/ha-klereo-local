@@ -199,6 +199,19 @@ void KlereoLocalHub::publish_state_updates(uint8_t cmd) {
   }
 
   if (cmd == RESP_OUT || cmd == RESP_SET_OUT_ACK || cmd == RESP_BROADCAST_OUTS) {
+#ifdef USE_TEXT_SENSOR
+    // Hybrid pump (output 15): slaved to the treatment, Klereo never lets the user set it, so shown read-only
+    if (ts_hybrid_mode_ != nullptr && state_.outs[15].valid) {
+      if (const char *lbl = disinf_mode_to_label(state_.outs[15])) {
+        if (ts_hybrid_mode_->state != lbl) ts_hybrid_mode_->publish_state(lbl);
+      }
+    }
+    if (ts_filt_speed_ != nullptr && state_.outs[1].valid) {
+      const auto &o = state_.outs[1];
+      const std::string txt = !o.is_on() ? "Arrêt" : o.run_speed == 0 ? "Marche" : "Vitesse " + std::to_string(o.run_speed);
+      if (ts_filt_speed_->state != txt) ts_filt_speed_->publish_state(txt);
+    }
+#endif
 #ifdef USE_BINARY_SENSOR
     if (bs_filtration_ && state_.outs[1].valid) bs_filtration_->publish_state(state_.outs[1].is_on());
     if (bs_ph_running_ && state_.outs[2].valid) bs_ph_running_->publish_state(state_.outs[2].is_on());
@@ -346,12 +359,15 @@ void KlereoLocalHub::publish_state_updates(uint8_t cmd) {
   if (cmd == RESP_EXTRA_PARAMS) {
 #ifdef USE_SENSOR
     if (state_.pmp_valid) {
-      if (s_pump_watts_) publish_number_if_changed(s_pump_watts_, state_.pmp_watts() > -900 ? state_.pmp_watts() : NAN);
-      if (s_pump_rpm_) publish_number_if_changed(s_pump_rpm_, state_.pmp_rpm());
-      if (s_pump_flow_) publish_number_if_changed(s_pump_flow_, state_.pmp_flow());
+      // PmpError bit 15: no data link with the pump (relay-driven pump; the cloud then shows -1000 W). Its
+      // power, speed and flow are not measured: unknown rather than 0
+      const bool linked = (state_.pmp_error() & 0x8000u) == 0;
+      if (s_pump_watts_) publish_number_if_changed(s_pump_watts_, linked ? state_.pmp_watts() : NAN);
+      if (s_pump_rpm_) publish_number_if_changed(s_pump_rpm_, linked ? state_.pmp_rpm() : NAN);
+      if (s_pump_flow_) publish_number_if_changed(s_pump_flow_, linked ? state_.pmp_flow() : NAN);
       if (s_pump_speed_pct_) {
         // The M9 does not fill this field for a Pentair pump
-        publish_number_if_changed(s_pump_speed_pct_, state_.pump_type() == 2u ? NAN : state_.pmp_speed_pct());
+        publish_number_if_changed(s_pump_speed_pct_, !linked || state_.pump_type() == 2u ? NAN : state_.pmp_speed_pct());
       }
       if (s_pump_error_) publish_number_if_changed(s_pump_error_, state_.pmp_error());
     }
@@ -371,8 +387,11 @@ void KlereoLocalHub::publish_state_updates(uint8_t cmd) {
       publish_number_if_changed(s_elec_lifetime_, state_.extra_u32(121) / 3600.0f);
     if (s_cell_voltage_ && state_.has_extra_range(107, 2))
       publish_number_if_changed(s_cell_voltage_, state_.extra_u16(107) / 100.0f);
-    if (s_cell_current_ && state_.has_extra_range(109, 2))
-      publish_number_if_changed(s_cell_current_, state_.extra_u16(109) / 100.0f);
+    if (s_cell_current_ && state_.has_extra_range(109, 2)) {
+      // A producing cell draws several amps: below 0.2 A it is offset noise, shown as 0 so it reads as stopped
+      const float amps = state_.extra_u16(109) / 100.0f;
+      publish_number_if_changed(s_cell_current_, amps < 0.2f ? 0.0f : amps);
+    }
     if (s_cell_lifetime_ && state_.has_extra_range(113, 8))
       publish_number_if_changed(s_cell_lifetime_, (state_.extra_u32(113) + state_.extra_u32(117)) / 3600.0f);
 #endif
@@ -507,12 +526,6 @@ void KlereoLocalHub::publish_schedules(uint8_t cmd) {
     show(ts_schedule_[1], format_schedule(state_.plans[1], false));
   }
   // Times worked out by the M9 in regulated mode. The speed is the same for the whole day (pump settings)
-  // Hybrid pump (output 15): slaved to the treatment, Klereo never lets the user set it, so shown read-only
-  if (ts_hybrid_mode_ != nullptr && state_.outs[15].valid) {
-    if (const char *lbl = disinf_mode_to_label(state_.outs[15])) {
-      if (ts_hybrid_mode_->state != lbl) ts_hybrid_mode_->publish_state(lbl);
-    }
-  }
   if (ts_regul_schedule_ != nullptr && state_.plan_filtre_auto_valid) {
     std::string txt = format_schedule(state_.plan_filtre_auto, false);
     const uint8_t speed = state_.vf_function_speed(1);

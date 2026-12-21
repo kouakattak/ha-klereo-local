@@ -368,7 +368,8 @@ bool KlinkState::apply_frame(const Frame &f) {
       // Bits 0..2 = mode, 3..5 = state, and bit 3 of the mode (pulse = 8) is apart, in bit 7 of b[7].
       // Stored as (state << 4) | mode, like 0xAE and 0x0F.
       o.mode = static_cast<uint8_t>(((b[5] & 0x38u) << 1) | (b[5] & 0x07u) | ((b[7] & 0x80u) >> 4));
-      o.map = b[6] & 0x1Fu;  // Bits 5..7: speed the pump is running at
+      o.map = b[6] & 0x1Fu;
+      o.run_speed = static_cast<uint8_t>(b[6] >> 5);  // Bits 5..7: speed the pump is running at
       o.status_flags = b[7];
       o.flags = rd_u16_le(b + 8);
       o.off_delay = rd_u16_le(b + 10);
@@ -389,6 +390,7 @@ bool KlinkState::apply_frame(const Frame &f) {
         outs[i].index = i;
         outs[i].flags = rd_u16_le(e);
         outs[i].map = e[2] & 0x1Fu;
+        outs[i].run_speed = static_cast<uint8_t>(e[2] >> 5);
         outs[i].mode = e[3] & 0x7Fu;  // (state << 4) | mode; bit 7 is something else
         outs[i].valid = true;
       }
@@ -401,6 +403,7 @@ bool KlinkState::apply_frame(const Frame &f) {
         const uint8_t *e = b + 4 + i * 6;
         outs[i].index = i;
         outs[i].mode = e[0];
+        outs[i].run_speed = static_cast<uint8_t>(e[1] >> 5);  // Same map byte as 0x96
         outs[i].flags = rd_u16_le(e + 2);
         outs[i].valid = true;
       }

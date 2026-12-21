@@ -126,6 +126,22 @@ views:
         entity: select.klereo_kompact_m9_mode_filtration
         state_not: unavailable
     - type: tile
+      entity: sensor.klereo_kompact_m9_vitesse_filtration
+      name: Pompe
+      grid_options:
+        columns: 12
+      icon: mdi:pump
+      state_content:
+      - state
+      - last_changed
+      visibility:
+      - condition: state
+        entity: sensor.klereo_kompact_m9_vitesse_filtration
+        state_not: unavailable
+      - condition: state
+        entity: sensor.klereo_kompact_m9_vitesse_filtration
+        state_not: unavailable
+    - type: tile
       entity: binary_sensor.klereo_kompact_m9_filtration_active
       name: Pompe
       grid_options:
@@ -137,6 +153,9 @@ views:
       - condition: state
         entity: binary_sensor.klereo_kompact_m9_filtration_active
         state_not: unavailable
+      - condition: state
+        entity: sensor.klereo_kompact_m9_vitesse_filtration
+        state: unavailable
     - type: markdown
       content: '{% macro hm(x) %}{% set m=((x|float(0))*60)|round|int %}{{ m//60 }} h {{ ''%02d''|format(m%60) }}{% endmacro %}{% set f=states(''sensor.klereo_kompact_m9_filtration_jour'') %}{% set n=states(''sensor.klereo_kompact_m9_duree_filtration_calculee'')
         %}**{{ hm(f) }}** filtrées sur **{{ hm(n) }}** nécessaires aujourd''hui
@@ -150,7 +169,7 @@ views:
         state: Régulé
     - type: tile
       entity: sensor.klereo_kompact_m9_vitesse_pompe_rpm
-      name: Vitesse
+      name: Régime
       grid_options:
         columns: 6
       visibility:
@@ -160,6 +179,14 @@ views:
       - condition: state
         entity: binary_sensor.klereo_kompact_m9_filtration_active
         state: 'on'
+      - &id001
+        condition: state
+        entity: sensor.klereo_kompact_m9_puissance_pompe
+        state_not: unknown
+      - &id002
+        condition: state
+        entity: sensor.klereo_kompact_m9_puissance_pompe
+        state_not: unavailable
     - type: tile
       entity: sensor.klereo_kompact_m9_puissance_pompe
       name: Puissance
@@ -169,9 +196,19 @@ views:
       - condition: state
         entity: sensor.klereo_kompact_m9_puissance_pompe
         state_not: unavailable
+      - *id001
+      - *id002
+    - type: tile
+      entity: sensor.klereo_kompact_m9_energie_pompe_jour
+      name: Énergie jour
+      grid_options:
+        columns: 6
+      visibility:
       - condition: state
-        entity: binary_sensor.klereo_kompact_m9_filtration_active
-        state: 'on'
+        entity: sensor.klereo_kompact_m9_energie_pompe_jour
+        state_not: unavailable
+      - *id001
+      - *id002
   - type: grid
     cards:
     - type: heading
