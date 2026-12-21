@@ -4,7 +4,7 @@ Trois onglets :
 
 - **Piscine** : mesures, alertes, filtration, éclairage, traitement. Ce qu'on regarde tous les jours.
 - **Plannings** : les grilles horaires (carte ci-dessous).
-- **Réglages** : consignes pH et Redox, mode bassin, auxiliaires, état de la passerelle.
+- **Réglages** : consignes pH et Redox, mode bassin, modes de régulation (pH, désinfectant, chlore hybride, floculant), suspensions, auxiliaires, état de la passerelle.
 
 Installation :
 
