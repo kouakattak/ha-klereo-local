@@ -254,6 +254,7 @@ void KlereoLocalHub::loop() {
   poll_fw_check_result();
   poll_web_server_state();
   poll_pending_reboot();
+  poll_holds(esphome::millis());  // Even without the radio: the suspension ends on time
   if (!radio_ok_) return;
 
   uint32_t now = esphome::millis();

@@ -295,6 +295,23 @@ views:
       - condition: numeric_state
         entity: sensor.klereo_kompact_m9_temperature_eau
         below: sensor.klereo_kompact_m9_temperature_mini_electrolyseur
+    - type: markdown
+      text_only: true
+      content: <ha-alert alert-type="warning">Régulation pH et chlore suspendue encore {{ states('number.klereo_kompact_m9_suspension_regulation')|int(0) }} h.</ha-alert>
+      visibility:
+      - condition: numeric_state
+        entity: number.klereo_kompact_m9_suspension_regulation
+        above: 0
+    - type: markdown
+      text_only: true
+      content: <ha-alert alert-type="warning">Correction du pH suspendue encore {{ states('number.klereo_kompact_m9_suspension_ph')|int(0) }} h.</ha-alert>
+      visibility:
+      - condition: numeric_state
+        entity: number.klereo_kompact_m9_suspension_ph
+        above: 0
+      - condition: state
+        entity: number.klereo_kompact_m9_suspension_regulation
+        state: '0.0'
     - type: heading
       heading: Injecté aujourd'hui
       heading_style: subtitle
@@ -340,6 +357,55 @@ views:
       - condition: state
         entity: sensor.klereo_kompact_m9_niveau_bidon_desinfectant
         state_not: unavailable
+  - type: grid
+    column_span: 3
+    cards:
+    - type: heading
+      heading: Historique (7 jours)
+      heading_style: title
+      icon: mdi:chart-line
+    - type: statistics-graph
+      title: Températures
+      entities:
+      - entity: sensor.klereo_kompact_m9_temperature_eau
+        name: Eau
+      - entity: sensor.klereo_kompact_m9_temperature_air
+        name: Air
+      days_to_show: 7
+      period: hour
+      stat_types:
+      - mean
+      chart_type: line
+      grid_options:
+        columns: 12
+    - type: statistics-graph
+      title: pH
+      entities:
+      - entity: sensor.klereo_kompact_m9_ph
+        name: pH
+      min_y_axis: 6.5
+      max_y_axis: 8
+      days_to_show: 7
+      period: hour
+      stat_types:
+      - mean
+      chart_type: line
+      grid_options:
+        columns: 12
+    - type: statistics-graph
+      title: Redox
+      entities:
+      - entity: sensor.klereo_kompact_m9_redox
+        name: Redox
+      min_y_axis: 500
+      max_y_axis: 900
+      days_to_show: 7
+      period: hour
+      stat_types:
+      - mean
+      chart_type: line
+      grid_options:
+        columns: 12
 - title: Plannings
   path: plannings
   icon: mdi:calendar-clock
@@ -483,6 +549,37 @@ views:
       visibility:
       - condition: state
         entity: number.klereo_kompact_m9_max_filtration_jour
+        state_not: unavailable
+    - type: heading
+      heading: Suspendre le traitement (heures)
+      heading_style: subtitle
+    - type: tile
+      entity: number.klereo_kompact_m9_suspension_ph
+      name: pH
+      grid_options:
+        columns: 6
+      features:
+      - type: numeric-input
+        style: buttons
+      features_position: bottom
+      icon: mdi:pause-circle-outline
+      visibility:
+      - condition: state
+        entity: number.klereo_kompact_m9_suspension_ph
+        state_not: unavailable
+    - type: tile
+      entity: number.klereo_kompact_m9_suspension_regulation
+      name: pH et chlore
+      grid_options:
+        columns: 6
+      features:
+      - type: numeric-input
+        style: buttons
+      features_position: bottom
+      icon: mdi:pause-circle-outline
+      visibility:
+      - condition: state
+        entity: number.klereo_kompact_m9_suspension_regulation
         state_not: unavailable
   - type: grid
     cards:

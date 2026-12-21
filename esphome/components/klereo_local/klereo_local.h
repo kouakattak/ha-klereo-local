@@ -463,6 +463,11 @@ class KlereoLocalHub : public esphome::Component {
   bool activate_next_job();
   void step_cca(uint32_t now);
   void poll_output_recheck(uint32_t now);
+  // Suspensions (0: pH + disinfectant, 1: pH): the M9 keeps the timer in RAM and never reports it
+  void start_hold(int which, uint8_t hours, uint32_t now);
+  void publish_hold(int which, uint32_t now);
+  void poll_holds(uint32_t now);
+  void on_alerts_complete(bool suspended, uint32_t now);
   void begin_transmission(uint32_t now);
   void step_tx_wait();
   void step_rx_wait();
@@ -569,6 +574,10 @@ class KlereoLocalHub : public esphome::Component {
   uint8_t loud_samples_ = 0;
   uint8_t recheck_out_ = 0;
   uint32_t recheck_out_ms_ = 0;  // 0 = nothing to read again
+  bool hold_known_[2] = {false, false};
+  uint32_t hold_start_ms_[2] = {0, 0};
+  uint32_t hold_end_ms_[2] = {0, 0};  // 0 = no suspension
+  uint32_t next_hold_tick_ms_ = 0;
   uint32_t quiet_since_ms_ = 0;
   uint32_t last_cca_sample_ms_ = 0;
   uint32_t tx_airtime_ms_ = 0;

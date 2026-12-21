@@ -223,12 +223,12 @@ void KlereoLocalHub::finish_attempt(AttemptResult result) {
       finish_job();
       commit_write(body.data(), body.size());
 #ifdef USE_NUMBER
+#endif
       if (cmd == CMD_TRAIT_HOLD) {  // body[5] = 2 for pH only, 3 for the disinfectant only
         const uint8_t target = body[2] >= 2 ? body[5] : 0;
-        if (target == 0 && num_trait_hold_ != nullptr) num_trait_hold_->publish_state(body[4]);
-        if (target != 3 && num_ph_hold_ != nullptr) num_ph_hold_->publish_state(body[4]);
+        if (target == 0) start_hold(0, body[4], last_tx_end_ms_);
+        if (target != 3) start_hold(1, body[4], last_tx_end_ms_);
       }
-#endif
       if (cmd == CMD_SET_CLOCK) next_clock_poll_ms_ = last_tx_end_ms_ + 2000u;  // Show the corrected offset
       if (is_tx_idle()) publish_command_status("OK : confirmé par le M9");
       if (cmd == CMD_SET_OUT) {
@@ -871,6 +871,51 @@ bool KlereoLocalHub::send_trait_hold(int hours, int target) {
   TxJob job;
   job.body_no_ck = build_trait_hold(next_cnt(), static_cast<uint8_t>(hours), static_cast<uint8_t>(target));
   return enqueue_tx(std::move(job));
+}
+
+void KlereoLocalHub::start_hold(int which, uint8_t hours, uint32_t now) {
+  hold_known_[which] = true;
+  hold_start_ms_[which] = now;
+  hold_end_ms_[which] = hours == 0 ? 0 : (now + hours * 3600000u) | 1u;  // | 1: never 0 while running
+  publish_hold(which, now);
+}
+
+// Hours left, rounded up: 24 just after « 24 », then 23... and 0 at the end
+void KlereoLocalHub::publish_hold(int which, uint32_t now) {
+  if (!hold_known_[which]) return;
+  float hours = 0.0f;
+  if (hold_end_ms_[which] != 0) {
+    const int32_t left = static_cast<int32_t>(hold_end_ms_[which] - now);
+    if (left > 0) {
+      hours = std::ceil(left / 3600000.0f);
+    } else {
+      hold_end_ms_[which] = 0;
+    }
+  }
+#ifdef USE_NUMBER
+  auto *n = which == 0 ? num_trait_hold_ : num_ph_hold_;
+  if (n != nullptr && (!n->has_state() || n->state != hours)) n->publish_state(hours);
+#endif
+}
+
+void KlereoLocalHub::poll_holds(uint32_t now) {
+  if (static_cast<int32_t>(now - next_hold_tick_ms_) < 0) return;
+  next_hold_tick_ms_ = now + 30000u;
+  publish_hold(0, now);
+  publish_hold(1, now);
+}
+
+// Alert 34 (« Régulation suspendue ou désactivée ») is the only trace of a suspension on the M9 side.
+// Without it, nothing is suspended: an unknown value becomes 0, and so does a timer cancelled from the
+// display. A fresh timer is kept for 10 min, as the alert list is read again only every few minutes.
+void KlereoLocalHub::on_alerts_complete(bool suspended, uint32_t now) {
+  if (suspended) return;
+  for (int which = 0; which < 2; ++which) {
+    if (hold_known_[which] && (hold_end_ms_[which] == 0 || now - hold_start_ms_[which] < 600000u)) continue;
+    hold_known_[which] = true;
+    hold_end_ms_[which] = 0;
+    publish_hold(which, now);
+  }
 }
 
 bool KlereoLocalHub::send_sync_clock() {

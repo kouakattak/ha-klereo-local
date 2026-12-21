@@ -2456,9 +2456,46 @@ static void test_contact_inputs() {
   std::printf("[PASS] test_contact_inputs\n");
 }
 
+// The M9 never reports a suspension timer: the gateway counts down, and alert 34 tells whether one is running
+static void test_suspension_countdown() {
+  Rig r(AccessLevel::CLIENT);
+  KlereoNumber ph_hold(&r.hub, KlereoNumberKind::PH_HOLD_HOURS), hold(&r.hub, KlereoNumberKind::TRAIT_HOLD_HOURS);
+  r.hub.set_ph_hold_number(&ph_hold);
+  r.hub.set_trait_hold_number(&hold);
+  r.hub.set_filter_m9_entities(false);
+  r.hub.setup();
+  auto read_slots = [&r]() { for (int i = 0; i < 16; ++i) r.hear(build_read_alert(1, static_cast<uint8_t>(i))); };
+  assert(!ph_hold.has_state() && !hold.has_state());
+  read_slots();  // No alert 34: nothing is suspended
+  assert(ph_hold.state == 0.0f && hold.state == 0.0f);
+
+  ph_hold.make_call_value(24.0f);
+  run_for(r.hub, 1500);
+  assert(ph_hold.state == 24.0f && hold.state == 0.0f);
+  read_slots();  // Alert list not refreshed yet: a fresh timer is kept
+  assert(ph_hold.state == 24.0f);
+  r.m9.alerts[0] = {34, 2, 100};
+  run_for(r.hub, 3601000, 1000);
+  read_slots();
+  assert(ph_hold.state == 23.0f);
+
+  r.m9.alerts[0] = {};  // Cancelled from the display
+  read_slots();
+  assert(ph_hold.state == 0.0f);
+
+  hold.make_call_value(2.0f);  // Both: the pH one follows
+  run_for(r.hub, 1500);
+  assert(hold.state == 2.0f && ph_hold.state == 2.0f);
+  r.m9.alerts[0] = {34, 0, 200};
+  run_for(r.hub, 7240000, 1000);  // Refreshed every 30 s
+  assert(hold.state == 0.0f && ph_hold.state == 0.0f);  // Over
+  std::printf("[PASS] test_suspension_countdown\n");
+}
+
 int main() {
   test_contact_inputs();
   test_alert_slots();
+  test_suspension_countdown();
   test_m9_clock_offset();
   test_hybrid_electrolyser_and_output_times();
   test_module_versions();

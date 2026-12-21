@@ -67,6 +67,12 @@ Les interrupteurs **Écran** et **Voyant LED** permettent de les éteindre. La L
 
 Pour arrêter le choc avant la fin, choisissez **Régulé**.
 
+## Suspendre le traitement
+
+**Suspension pH** (pH seul) et **Suspension Régulation** (pH et désinfectant) : réglez un nombre d'heures (`0` à `48`), `0` pour reprendre. Ensuite, la valeur affichée est le **temps restant**, arrondi à l'heure supérieure.
+
+Le coffret ne transmet pas ce minuteur : la passerelle le compte elle-même. Après un redémarrage de la passerelle, la valeur reste inconnue tant qu'une suspension est en cours (alerte « Régulation suspendue »), et passe à `0` sinon.
+
 ## Alertes
 
 - **Liste des Alertes** : toutes les alertes en cours. Le M9 peut en signaler que l'application Klereo ne montre pas.

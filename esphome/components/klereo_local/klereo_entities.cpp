@@ -472,6 +472,9 @@ void KlereoLocalHub::process_alerts() {
     }
   }
   if (complete) {  // "None" is only claimed once the 16 slots have been read
+    bool suspended = false;
+    for (const auto &a : state_.alerts) suspended |= a.active() && a.code == 34;
+    on_alerts_complete(suspended, esphome::millis());
     if (list.empty()) list = alert_code_label(0);
 #ifdef USE_SENSOR
     if (s_active_alerts_ != nullptr) publish_number_if_changed(s_active_alerts_, count);
