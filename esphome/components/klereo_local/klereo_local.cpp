@@ -857,6 +857,8 @@ void KlereoLocalHub::apply_hardware_entity_filtering() {
   const bool has_filt = has_out(1);
   const bool has_ph_out = has_out(2);
   const bool has_disinf_out = has_out(3);
+  // With an electrolyser, output 3 drives it without a relay (map 31): its mode (Régulé, Traitement Choc...) still applies
+  const bool has_disinf_ctrl = has_disinf_out || has_elec;
   const bool has_heat_out = has_out(4);
   const bool has_floc_out = has_out(8);
   const bool has_hyb_out = has_out(15);
@@ -915,7 +917,7 @@ void KlereoLocalHub::apply_hardware_entity_filtering() {
   hide_unless(bs_heater_running_, has_heat_out);
   hide_unless(bs_floc_running_, has_floc_out);
   hide_unless(bs_hybrid_running_, has_hyb_out);
-  hide_unless(bs_shock_, has_disinf_out);
+  hide_unless(bs_shock_, has_disinf_ctrl);
   for (auto *b : bs_input_) hide_unless(b, has_m9);
 #endif
 #ifdef USE_SWITCH
@@ -939,8 +941,8 @@ void KlereoLocalHub::apply_hardware_entity_filtering() {
   hide_unless(sel_heater_type_, has_heat_out && can(AccessLevel::PISCINIER));
   hide_unless(sel_ph_mode_, has_ph_out && can(AccessLevel::PISCINIER));
   hide_unless(sel_ph_type_, has_ph_out && can(AccessLevel::EXPERT));
-  hide_unless(sel_disinf_mode_, has_disinf_out && can(AccessLevel::PISCINIER));
-  hide_unless(sel_trait_type_, has_disinf_out && can(AccessLevel::EXPERT));
+  hide_unless(sel_disinf_mode_, has_disinf_ctrl && can(AccessLevel::PISCINIER));
+  hide_unless(sel_trait_type_, has_disinf_ctrl && can(AccessLevel::EXPERT));
   hide_unless(sel_floc_mode_, has_floc_out && can(AccessLevel::PISCINIER));
   hide_unless(sel_hybrid_mode_, has_hyb_out && can(AccessLevel::PISCINIER));
   hide_unless(sel_aux_mode_[0], has_out(5) && can(AccessLevel::CLIENT));
@@ -953,11 +955,11 @@ void KlereoLocalHub::apply_hardware_entity_filtering() {
   hide_unless(num_heat_control_time_, has_heat_out && can(AccessLevel::ADVANCED));
   hide_unless(num_ph_setpoint_, (has_ph_out || has_ph_probe) && can(AccessLevel::ADVANCED));
   hide_unless(num_ph_max_day_, has_ph_out && can(AccessLevel::PISCINIER));
-  hide_unless(num_redox_setpoint_, (has_disinf_out || has_redox_probe) && can(AccessLevel::ADVANCED));
+  hide_unless(num_redox_setpoint_, (has_disinf_ctrl || has_redox_probe) && can(AccessLevel::ADVANCED));
   hide_unless(num_chlorine_setpoint_, has_chl_probe && can(AccessLevel::ADVANCED));
   hide_unless(num_trait_max_day_, has_disinf_out && can(AccessLevel::PISCINIER));
-  hide_unless(num_shock_offset_, has_disinf_out && can(AccessLevel::EXPERT));
-  hide_unless(num_trait_hold_, (has_ph_out || has_disinf_out) && can(AccessLevel::CLIENT));
+  hide_unless(num_shock_offset_, has_disinf_ctrl && can(AccessLevel::EXPERT));
+  hide_unless(num_trait_hold_, (has_ph_out || has_disinf_ctrl) && can(AccessLevel::CLIENT));
   hide_unless(num_ph_hold_, has_ph_out && can(AccessLevel::CLIENT));
   hide_unless(num_clean_filter_, has_pressure && can(AccessLevel::ADVANCED));
   hide_unless(num_frost_threshold_, has_filt && can(AccessLevel::CLIENT));

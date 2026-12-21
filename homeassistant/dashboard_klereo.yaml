@@ -297,6 +297,13 @@ views:
         below: sensor.klereo_kompact_m9_temperature_mini_electrolyseur
     - type: markdown
       text_only: true
+      content: <ha-alert alert-type="warning">Chlore choc en cours (24 h).</ha-alert>
+      visibility:
+      - condition: state
+        entity: binary_sensor.klereo_kompact_m9_chlore_choc_actif
+        state: 'on'
+    - type: markdown
+      text_only: true
       content: <ha-alert alert-type="warning">Régulation pH et chlore suspendue encore {{ states('number.klereo_kompact_m9_suspension_regulation')|int(0) }} h.</ha-alert>
       visibility:
       - condition: numeric_state
@@ -602,7 +609,7 @@ views:
         state_not: unavailable
     - type: tile
       entity: select.klereo_kompact_m9_mode_regulation_desinfectant
-      name: Désinfectant
+      name: Traitement
       grid_options:
         columns: 12
       features:

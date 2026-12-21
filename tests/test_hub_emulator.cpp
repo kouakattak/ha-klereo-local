@@ -1123,6 +1123,29 @@ static void test_m9_hardware_auto_filtering() {
   assert(num2_vf1.is_internal());    // requires EXPERT (20)
   assert(ts2_aux3_plan.is_internal());  // Schedule of an absent output
 
+  // Electrolyser: output 3 has no relay (map 31) but its mode, including Traitement Choc, stays available
+  {
+    for (int elec = 0; elec < 2; ++elec) {
+      M9HardwareProfile p = saved;
+      p.outs_mask &= static_cast<uint16_t>(~(1u << 3));
+      if (elec) p.flags |= HW_FLAG_ELECTROLYZER;
+      KlereoLocalHub h;
+      KlereoDisinfectantModeSelect sel_mode(&h, 3);
+      binary_sensor::BinarySensor bs_shock, bs_running;
+      h.set_radio_override(&radio);
+      h.set_access_level(AccessLevel::PISCINIER);
+      h.set_m9_address(MOCK_M9_ADDR);
+      h.set_saved_m9_hardware_profile(p);
+      h.set_disinfectant_mode_select(&sel_mode);
+      h.set_shock_active_binary_sensor(&bs_shock);
+      h.set_disinfectant_running_binary_sensor(&bs_running);
+      h.setup();
+      assert(sel_mode.is_internal() == !elec);
+      assert(bs_shock.is_internal() == !elec);
+      assert(bs_running.is_internal());  // No dosing pump on output 3
+    }
+  }
+
   // 4) Test native ESPHome `event` entity on 0x9A alerts (typed + deduplicated)
   auto inject_alert = [&](uint8_t code, uint32_t ts) {
     std::vector<uint8_t> b(17, 0);

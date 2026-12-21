@@ -62,7 +62,7 @@ Les interrupteurs **Écran** et **Voyant LED** permettent de les éteindre. La L
 > Il dose du désinfectant pendant 24 h. Jamais testé en réel depuis la passerelle.
 
 1. Passez au niveau `Piscinier (18)`.
-2. Dans **Mode Régulation Désinfectant**, choisissez **Traitement Choc**.
+2. Dans **Mode Régulation Désinfectant** (électrolyseur ou chlore liquide), choisissez **Traitement Choc**.
 3. Pour couper le correcteur de pH pendant ce temps, réglez **Suspension pH** sur `24`. Remettez `0` pour annuler.
 
 Pour arrêter le choc avant la fin, choisissez **Régulé**.
